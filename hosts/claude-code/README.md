@@ -9,7 +9,7 @@
 bash scripts/install.sh --host claude-code --preset deepseek --api-key "<YOUR_API_KEY>"
 
 # 或通过单文件安装包接入 OpenRouter / OpenAI Codex / 智谱 GLM 等
-bash dist/deploy-oi.sh --host claude-code --preset openrouter --model "anthropic/claude-sonnet-4" --api-key "<YOUR_API_KEY>"
+bash dist/deploy-oi.sh --host claude-code --preset openrouter --model "anthropic/claude-sonnet-5-5" --api-key "<YOUR_API_KEY>"
 ```
 
 ## 可选：在 `~/.claude/CLAUDE.md` 追加极简触发规则

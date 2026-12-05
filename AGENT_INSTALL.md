@@ -32,25 +32,24 @@ What best describes your primary AI workspace?
 - **C. Coding CLI / General Agent (`claude-code` or `generic`)** — *(e.g. Claude Code, Codex CLI, Cursor -> `claude-code`; OpenClaw or custom CLI agent -> `generic`)* Host-neutral 14-line skill installed to `~/.claude/skills/oi` or `~/.agents/skills/oi`.
 
 ### Q2. Backend Provider & Model (`--preset` / optional `--model`)
-Which low-cost API, monthly Coding Plan, or bundled subscription API credit (e.g. Google AI Pro) should Oi run on first? (You can add more later and switch anytime.)
+Which low-cost API, monthly Coding Plan, or bundled subscription API credit (e.g. Google AI Pro) should Oi run on first? (All presets default to `standard` tier; you can add more profiles or switch anytime.)
 
-| Preset ID | Runner | Best For / Region | Default Model |
+| Preset ID | Runner | Integration / Notes | Default / Tracked Model |
 | :--- | :--- | :--- | :--- |
-| `deepseek` *(Recommended default)* | `claude` | DeepSeek official Anthropic endpoint (Global/CN, low cost) | `deepseek-chat` (or `deepseek-reasoner`) |
-| `openrouter` | `claude` | OpenRouter Anthropic skin (300+ models via one key) | *(user choice, e.g. `anthropic/claude-sonnet-4`)* |
-| `openai-codex` | `codex` | Official OpenAI Codex CLI (`codex exec`) | *(runner default)* |
-| `google-gemini` | `gemini` | Official Google Gemini CLI | `gemini-2.5-pro` |
-| `google-agy` | `agy` | Google Antigravity CLI | *(runner default)* |
-| `anthropic` | `claude` | Official Anthropic API (`api.anthropic.com`) | *(runner default)* |
-| `glm-cn` / `glm-global` | `claude` | Zhipu BigModel / Z.ai GLM Coding Plan | `glm-4.7` |
-| `kimi-cn` / `kimi-global` | `claude` | Moonshot AI Kimi | `kimi-k2-thinking` |
-| `minimax-cn` / `minimax-global` | `claude` | MiniMax M-Plan | `MiniMax-M4` |
-| `qwen-cn` / `qwen-global` | `claude` | Alibaba Cloud DashScope Coding Plan | `qwen3.7-plus` |
-| `volcengine-ark` | `claude` | Volcengine Ark Coding Plan | `ark-code-latest` |
+| `deepseek` *(Recommended default)* | `claude` | DeepSeek official Anthropic endpoint | `deepseek-flash` *(or `deepseek-v4-pro`)* |
 | `stepfun-cn` / `stepfun-global` | `claude` | StepFun Step Plan | `step-5` |
+| `google-gemini` | `gemini` | Google Gemini CLI *(works with Gemini API / Google AI Pro)* | *CLI `Auto` (auto-routes Gemini 4)* |
+| `openrouter` | `claude` | OpenRouter Anthropic skin (300+ models via one key) | *(user choice, e.g. `anthropic/claude-sonnet-5-5`)* |
+| `openai-codex` | `codex` | Official OpenAI Codex CLI (`codex exec`) | *(CLI default, e.g. `gpt-6.1-sol`)* |
+| `anthropic` | `claude` | Official Anthropic API (`api.anthropic.com`) | *(CLI default, e.g. `claude-sonnet-5-5`)* |
+| `glm-cn` / `glm-global` | `claude` | Zhipu BigModel / Z.ai GLM Coding Plan | `glm-5.3` |
+| `kimi-cn` / `kimi-global` | `claude` | Moonshot AI Kimi | `kimi-k3.1-pro` |
+| `minimax-cn` / `minimax-global` | `claude` | MiniMax M-Plan | `MiniMax-M4` |
+| `qwen-cn` / `qwen-global` | `claude` | Alibaba Cloud DashScope Coding Plan | `auto` |
+| `volcengine-ark` | `claude` | Volcengine Ark Coding Plan | `ark-code-latest` |
 | `anthropic-compat` | `claude` | Any custom Anthropic-compatible gateway (LiteLLM / CCR / OneAPI) | *(ask for `--base-url` & `--model`)* |
 
-*(If the user selects `anthropic-compat` or `openrouter`, also ask for the model ID — and `--base-url` for `anthropic-compat`.)*
+*(Note: `google-agy` is also supported for advanced users running the Antigravity CLI `agy`. If the user selects `anthropic-compat` or `openrouter`, ask for the model ID — and `--base-url` for `anthropic-compat`.)*
 
 ### Q3. Delegation Autonomy & Attribution (`--tier` & `--attribution`)
 - **Tier**:

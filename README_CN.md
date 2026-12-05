@@ -24,25 +24,34 @@
 
 ---
 
-## 全球及中文区主流厂商全覆盖（4 大 Runner × 18 种预设）
+## 主流后端与无限扩展接入
 
-Oi 底层直接复用 **4 个官方无头 CLI 内核**（`claude`、`codex`、`gemini`、`agy`），并在同一套 `~/.config/oi/config.json`（文件权限 `0600`）里内置 **18 种主流厂商预设**。你可以同时配置多家账号，平时用 `oi --use-profile <名称>` 一键切换，或者在单次调用时加 `--profile <名称>` 临时点将。
+Oi 底层复用 **4 个官方无头 CLI 内核**（`claude`、`codex`、`gemini`、`agy`），在同一套 `~/.config/oi/config.json`（权限 `0600`）里管理多套账号，随时用 `oi --use-profile <名称>` 或 `--profile <名称>` 切换。
 
-| 分类 | Preset ID | 底层 Runner | 端点 / 接入方式 | 默认模型 | 推荐档位 |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **全球主力后端** | `deepseek` | `claude` | `https://api.deepseek.com/anthropic` | `deepseek-chat` | `standard` |
-| | `openrouter` | `claude` | `https://openrouter.ai/api` | *（按需指定模型）* | `flagship` |
-| | `openai-codex` | `codex` | OpenAI 官方 `codex exec` | *（跟随 Runner 默认）* | `flagship` |
-| | `google-gemini` | `gemini` | Google Gemini CLI 官方 | `gemini-2.5-pro` | `flagship` |
-| | `google-agy` | `agy` | Google Antigravity CLI | *（跟随 Runner 默认）* | `flagship` |
-| | `anthropic` | `claude` | Anthropic 官方 API | *（跟随 Runner 默认）* | `flagship` |
-| **中文区主流 Coding Plan** | `glm-cn` / `glm-global` | `claude` | `open.bigmodel.cn/api/anthropic` · `api.z.ai/api/anthropic` | `glm-4.7` | `standard` |
-| | `kimi-cn` / `kimi-global` | `claude` | `api.moonshot.cn/anthropic` · `api.moonshot.ai/anthropic` | `kimi-k2-thinking` | `standard` |
-| | `minimax-cn` / `minimax-global` | `claude` | `api.minimaxi.com/anthropic` · `api.minimax.io/anthropic` | `MiniMax-M4` | `standard` |
-| | `qwen-cn` / `qwen-global` | `claude` | `coding.dashscope.aliyuncs.com/apps/anthropic` · `-intl` | `qwen3.7-plus` | `standard` |
-| | `volcengine-ark` | `claude` | `https://ark.cn-beijing.volces.com/api/coding` | `ark-code-latest` | `standard` |
-| | `stepfun-cn` / `stepfun-global` | `claude` | `api.stepfun.com/step_plan` · `api.stepfun.ai/step_plan` | `step-5` | `standard` |
-| **自定义兼容网关** | `anthropic-compat` | `claude` | 任意 Anthropic 兼容端点（LiteLLM / CCR / OneAPI） | *（按需指定）* | `standard` |
+**1. 全球主流与官方 CLI**
+
+| Preset ID | 底层 Runner | 接入方式 | 默认 / 跟随模型 |
+| :--- | :--- | :--- | :--- |
+| `deepseek` | `claude` | `https://api.deepseek.com/anthropic` | `deepseek-flash` |
+| `google-gemini` | `gemini` | Google Gemini CLI（兼容 Gemini API / Google AI Pro 附赠额度） | *跟随 CLI 默认 `Auto`（自动路由 Gemini 4 系列）* |
+| `openrouter` | `claude` | `https://openrouter.ai/api`（聚合数百模型） | *按需指定，如 `anthropic/claude-sonnet-5-5`* |
+| `openai-codex` | `codex` | OpenAI 官方 `codex exec` | *跟随 CLI 默认（如 `gpt-6.1-sol`）* |
+| `anthropic` | `claude` | Anthropic 官方 API | *跟随 CLI 默认（如 `claude-sonnet-5-5`）* |
+
+**2. 中文区热门 Coding Plan**
+
+| Preset ID | 底层 Runner | 接入端点（另有对应 `-global` 国际站预设） | 默认 / 滚动模型 |
+| :--- | :--- | :--- | :--- |
+| `stepfun-cn` | `claude` | `https://api.stepfun.com/step_plan` | `step-5` |
+| `glm-cn` | `claude` | `https://open.bigmodel.cn/api/anthropic` | `glm-5.3` |
+| `kimi-cn` | `claude` | `https://api.moonshot.cn/anthropic` | `kimi-k3.1-pro` |
+| `minimax-cn` | `claude` | `https://api.minimaxi.com/anthropic` | `MiniMax-M4` |
+| `qwen-cn` | `claude` | `https://coding.dashscope.aliyuncs.com/apps/anthropic` | `auto`（官方自动路由） |
+| `volcengine-ark` | `claude` | `https://ark.cn-beijing.volces.com/api/coding` | `ark-code-latest` |
+
+- **不限于内置列表**：任何兼容 Anthropic 协议的平台或自建中转（LiteLLM / Claude Code Router / One API）都可以直接用 `--preset anthropic-compat --base-url "<URL>" --model "<MODEL>"` 接入；中文区厂商如使用国际站，也可直接选用 `stepfun-global`、`glm-global`、`kimi-global`、`minimax-global`、`qwen-global`（运行 `oi --list-presets` 查看全部 18 种内置预设）。
+- **全员默认 `standard` 档位**：保持「主控定结构与审美 → Oi 铺内容 → 主控终审精修」的外包定位；纯机械快模型可随时用 `oi --set-tier fast` 收紧，只有接入顶级旗舰且刻意想把调研框架或页面骨架一并放权时再主动执行 `oi --set-tier flagship`。
+- **可选高级 Runner**：除上述主力入口外，还保留了 `google-agy` 预设以支持通过 Google Antigravity CLI（`agy`）做无头执行。
 
 针对第三方接入 Claude Code 时最常见的坑，`oi` 在子进程环境层做了两件实打实的兜底处理：只要开启自定义 `base_url`，就会自动清除可能冲突的原生 `ANTHROPIC_API_KEY`，并把 `ANTHROPIC_DEFAULT_SONNET_MODEL`、`ANTHROPIC_DEFAULT_OPUS_MODEL`、`ANTHROPIC_DEFAULT_HAIKU_MODEL` 和 `CLAUDE_CODE_SUBAGENT_MODEL` 一并对齐到当前模型，防止第三方网关因为不认识默认 Claude 子模型名而返回 404。
 
@@ -69,19 +78,11 @@ Oi 底层直接复用 **4 个官方无头 CLI 内核**（`claude`、`codex`、`g
 
 ---
 
-## 真机实测 Benchmark 与诚实避坑实录
+## 实战避坑守则
 
-为了确认外包到底靠不靠谱，我们在本机基于 `stepfun / step-5` 做了一轮覆盖只读排雷、脏数据清洗与高审美重型交付件的完整真机实测。数据不加滤镜，好坏如实汇报如下：
-
-| 实测场景 | 权限模式 | 耗时 / 轮次 | 实测结果与可复用教训 |
-| :--- | :--- | :--- | :--- |
-| **`oi --self-test`**（双步自检） | `readonly` + `full` | **6.4s** | 连通探针 `2.2s`，`demo_report.md` 落盘验收 `4.2s`。 |
-| **Case 1：只读跨文件排雷** | `readonly` | **25.9s**（4 轮） | `CHANGED_FILES: (none)` 零越界改写，精准揪出全部 **3/3** 预设隐蔽隐患。 |
-| **Case 2：脏数据清洗 + 18 项单测** | `full` | **49.7s**（13 轮） | 金额汇总与品类口径 **0 误差**，18 项单元测试全过。**暴露教训**：任务书对『有效订单数是否含退款』未写死定义，外包模型会自行挑选一种自洽假设落地；关键统计口径必须在 `task.md` 里写清。 |
-| **Case 1 + Case 2 并发执行** | 双路并发 | **82.6s** 总墙钟 | 工作区隔离与 `.oi/` 状态互不踩踏，全程零密钥泄漏。 |
-| **Case 3：825 行高审美 HTML Dashboard + `--resume` 返工** | `full` -> `--resume` | 初版 **223.2s**（30 轮）-> 返工 **91.0s**（26 轮撞 `MAX_TURNS`） | 初版产出完整交互式 825 行单页看板。使用 `--resume` 返工 3 条细节批注时，修改全部成功写盘，但因多轮会话缓存上下文滚动至约 1.78M Token 并反复自检，在 26 轮触及默认轮次上限（退出码 `13`）；且主控代理终审时揪出并顺手修平了一处 `chartData.hidden = !expanded` 布尔反转 Bug。 |
-
-这两条真实教训直接沉淀成了 Oi 的使用守则：第一，当需要多处精修或原任务轮次已经很深时，**新开一次带精确文件路径与行号的任务，比硬拖 `--resume` 更省时间也更稳**；第二，高审美交付件务必坚持主控代理做最后一次终审与微调，Oi 负责帮你用低成本推到 90 分，最后那 10 分的审美和细节直觉交给主代理自己收尾最划算。
+- **关键口径写死在 `task.md` 里**：统计定义、边界条件或输出格式如果不写明，外包模型会自行选一种自洽假设落地，事后返工反而更耗时间。
+- **大改宁可新开任务，不硬拖超长 `--resume`**：`--resume` 适合 2～3 条小批注的轻量打回；一旦对话轮次已深，新开一次写明目标文件和改动位置的任务更稳、更省 Token，也不易撞上轮次上限。
+- **高审美与核心交付保留主控终审**：让 Oi 低成本把工作推到 90 分，最后花几十秒由主控 Agent 复核逻辑细节和视觉观感，是整套方案性价比最高的使用姿势。
 
 ---
 
@@ -95,7 +96,7 @@ git clone https://github.com/duyuze39/oi.git && cd oi
 bash scripts/install.sh --preset deepseek --host grok-bot --api-key "<你的 API Key>"
 
 # 方式 2：直接运行全自包含单文件安装包（示例：OpenRouter，或 Antigravity 盘活 Gemini 额度）
-bash dist/deploy-oi.sh --preset openrouter --host claude-code --model "anthropic/claude-sonnet-4" --api-key "<你的 API Key>"
+bash dist/deploy-oi.sh --preset openrouter --host claude-code --model "anthropic/claude-sonnet-5-5" --api-key "<你的 API Key>"
 bash dist/deploy-oi.sh --preset google-gemini --host antigravity --api-key "<你的 Gemini Key>"
 ```
 
@@ -110,10 +111,10 @@ oi --dir ./work --task-file ./work/task.md          # 标准写任务执行
 oi --dir ./repo --mode readonly --prompt "..."      # 严格只读巡检
 oi --dir ./work --resume <SESSION_ID> --prompt "..."# 带批注返工或断点续跑
 
-oi --set-model <新模型ID> [--tier flagship]          # 先只读探针验证通过，再原子写回模型配置
-oi --configure-profile glm --preset glm-cn --api-key "<KEY>" --set-default
+oi --set-model <新模型ID>                           # 先只读探针验证通过，再原子写回模型配置
+oi --configure-profile stepfun --preset stepfun-cn --api-key "<KEY>" --set-default
 oi --use-profile deepseek                           # 在已配置好的多个厂商间一键切换
-oi --set-tier flagship --policy-note "..."          # 调整任务放权档位与自定义边界
+oi --set-tier fast --policy-note "..."              # 按需调整分工档位（fast / standard / flagship）
 oi --set-attribution off                            # 随时开启/关闭结果署名（on / off）
 ```
 
@@ -126,6 +127,7 @@ oi/
 ├── AGENT_INSTALL.md                 # 专供 AI Agent 读取的「4 题无脑部署牵引协议」
 ├── README.md                        # 英文主文档
 ├── README_CN.md                     # 简体中文完整文档
+├── CHANGELOG.md                     # 版本更新日志
 ├── LICENSE                          # MIT 开源许可证
 ├── bin/oi                           # 纯 Python 3 标准库核心执行引擎
 ├── hosts/                           # 对称的宿主开箱适配包
@@ -154,6 +156,8 @@ python3 -m unittest discover -s tests -v
 ```
 
 ## 作者与开源协议
+
+当前版本：`v0.2.0` · [更新日志](CHANGELOG.md)
 
 作者：[Yuze DU (@duyuze39)](https://github.com/duyuze39)
 

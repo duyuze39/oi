@@ -29,25 +29,34 @@ When we work with a frontier Personal Agent or coding workbench (such as Grok, C
 
 ---
 
-## Supported Runners & Providers (4 Runners × 18 Presets)
+## Mainstream Backends & Open Extensibility
 
-Oi adapts **4 official headless CLI runners** (`claude`, `codex`, `gemini`, `agy`) and ships **18 built-in presets** covering major global and Chinese Coding Plan endpoints. You can keep multiple profiles in `~/.config/oi/config.json` and hot-swap anytime with `oi --use-profile <name>` or `--profile <name>`.
+Oi wraps **4 official headless CLI runners** (`claude`, `codex`, `gemini`, `agy`) and lets you store multiple isolated profiles in `~/.config/oi/config.json` (`0600`), switching anytime via `oi --use-profile <name>` or `--profile <name>`.
 
-| Category | Preset ID | Runner | Base URL / Endpoint | Default Model | Recommended Tier |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Global / General** | `deepseek` | `claude` | `https://api.deepseek.com/anthropic` | `deepseek-chat` | `standard` |
-| | `openrouter` | `claude` | `https://openrouter.ai/api` | *(user model)* | `flagship` |
-| | `openai-codex` | `codex` | OpenAI official | *(runner default)* | `flagship` |
-| | `google-gemini` | `gemini` | Google official | `gemini-2.5-pro` | `flagship` |
-| | `google-agy` | `agy` | Antigravity CLI | *(runner default)* | `flagship` |
-| | `anthropic` | `claude` | Anthropic official | *(runner default)* | `flagship` |
-| **Coding Plans (CN & Global)** | `glm-cn` / `glm-global` | `claude` | `open.bigmodel.cn/api/anthropic` · `api.z.ai/api/anthropic` | `glm-4.7` | `standard` |
-| | `kimi-cn` / `kimi-global` | `claude` | `api.moonshot.cn/anthropic` · `api.moonshot.ai/anthropic` | `kimi-k2-thinking` | `standard` |
-| | `minimax-cn` / `minimax-global` | `claude` | `api.minimaxi.com/anthropic` · `api.minimax.io/anthropic` | `MiniMax-M4` | `standard` |
-| | `qwen-cn` / `qwen-global` | `claude` | `coding.dashscope.aliyuncs.com/apps/anthropic` · `-intl` | `qwen3.7-plus` | `standard` |
-| | `volcengine-ark` | `claude` | `https://ark.cn-beijing.volces.com/api/coding` | `ark-code-latest` | `standard` |
-| | `stepfun-cn` / `stepfun-global` | `claude` | `api.stepfun.com/step_plan` · `api.stepfun.ai/step_plan` | `step-5` | `standard` |
-| **Custom Gateway** | `anthropic-compat` | `claude` | Any custom Anthropic-compatible URL (LiteLLM / CCR / OneAPI) | *(user model)* | `standard` |
+**1. Global Mainstream & Official CLIs**
+
+| Preset ID | Runner | Endpoint / Integration | Default / Tracked Model |
+| :--- | :--- | :--- | :--- |
+| `deepseek` | `claude` | `https://api.deepseek.com/anthropic` | `deepseek-flash` |
+| `google-gemini` | `gemini` | Google Gemini CLI (Gemini API / Google AI Pro bundled credits) | *CLI default `Auto` (auto-routes Gemini 4)* |
+| `openrouter` | `claude` | `https://openrouter.ai/api` (300+ models) | *user-specified, e.g. `anthropic/claude-sonnet-5-5`* |
+| `openai-codex` | `codex` | OpenAI official `codex exec` | *CLI default (e.g. `gpt-6.1-sol`)* |
+| `anthropic` | `claude` | Anthropic official API | *CLI default (e.g. `claude-sonnet-5-5`)* |
+
+**2. Popular Coding Plans (CN & Global)**
+
+| Preset ID | Runner | Endpoint (`-global` variants also built in) | Default / Rolling Model |
+| :--- | :--- | :--- | :--- |
+| `stepfun-cn` | `claude` | `https://api.stepfun.com/step_plan` | `step-5` |
+| `glm-cn` | `claude` | `https://open.bigmodel.cn/api/anthropic` | `glm-5.3` |
+| `kimi-cn` | `claude` | `https://api.moonshot.cn/anthropic` | `kimi-k3.1-pro` |
+| `minimax-cn` | `claude` | `https://api.minimaxi.com/anthropic` | `MiniMax-M4` |
+| `qwen-cn` | `claude` | `https://coding.dashscope.aliyuncs.com/apps/anthropic` | `auto` (official router) |
+| `volcengine-ark` | `claude` | `https://ark.cn-beijing.volces.com/api/coding` | `ark-code-latest` |
+
+- **Not limited to built-in presets**: connect any Anthropic-compatible platform or custom gateway (LiteLLM / Claude Code Router / One API) using `--preset anthropic-compat --base-url "<URL>" --model "<MODEL>"`. Global endpoints (`stepfun-global`, `glm-global`, `kimi-global`, `minimax-global`, `qwen-global`) are included as well — run `oi --list-presets` to inspect all 18 presets.
+- **Every preset defaults to `standard` tier**: aligned with Oi's core design — your main agent owns structure and taste while Oi handles heavy execution. Downgrade cheap mechanical workers with `oi --set-tier fast`, or opt into `oi --set-tier flagship` only when using a frontier backend you deliberately want to draft initial structures.
+- **Optional advanced runner**: `google-agy` is also available for headless execution via the Google Antigravity CLI (`agy`).
 
 > **Compatibility safeguard**: Whenever a third-party `base_url` is active on the `claude` runner, `oi` automatically strips any cached `ANTHROPIC_API_KEY` (to avoid Anthropic OAuth credential conflicts) and pins `ANTHROPIC_DEFAULT_SONNET_MODEL`, `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_HAIKU_MODEL`, and `CLAUDE_CODE_SUBAGENT_MODEL` to your active model so internal sub-calls never 404.
 
@@ -77,21 +86,11 @@ Different agents work at different tempos and scan different skill directories. 
 
 ---
 
-## Real-World Benchmark & Honest Lessons Learned
+## Practical Rules of Thumb
 
-Before open-sourcing, we benchmarked Oi end-to-end against real coding & craft workloads on `stepfun / step-5`:
-
-| Benchmark Task | Mode | Duration / Turns | Measured Outcome & Honest Takeaway |
-| :--- | :--- | :--- | :--- |
-| **`oi --self-test`** (probe + deliverable check) | `readonly` + `full` | **6.4s** | Probe `2.2s`, `demo_report.md` creation `4.2s`. |
-| **Case 1: Cross-file code & config risk audit** | `readonly` | **25.9s** (4 turns) | `CHANGED_FILES: (none)` — strict read-only isolation verified; caught **3/3** planted subtle bugs/security risks. |
-| **Case 2: Dirty CSV cleaning + 18 unit tests** | `full` | **49.7s** (13 turns) | Zero arithmetic/category errors across all 18 tests. **Lesson**: an ambiguous field in `task.md` (`valid_order_count` including/excluding refunds) led the worker to pick a plausible but unverified assumption — define edge semantics upfront! |
-| **Case 1 + 2 parallel run** | concurrent | **82.6s** wall clock | Cleanly isolated workspaces and `.oi/` artifacts with zero secret leaks. |
-| **Case 3: 825-line HTML Dashboard + `--resume` revision** | `full` -> `--resume` | **223.2s** (30 turns) -> **91.0s** (26 turns, `MAX_TURNS`) | Draft produced an 825-line responsive dashboard. During `--resume` revision, cached context grew to ~1.78M tokens and hit `MAX_TURNS` (exit `13`), though all 3 file edits landed cleanly on disk. Main Agent review also caught and fixed one boolean inversion bug (`chartData.hidden = !expanded`). |
-
-**Two practical rules from this benchmark:**
-1. Prefer a fresh focused `oi` invocation with exact line/file instructions over long `--resume` chains once context grows large.
-2. Never skip final review on high-craft UI/analytics deliverables — Oi does the 90% heavy lifting, and a 30-second editorial check catches the last subtle logic flip.
+- **Pin down edge semantics in `task.md`**: leave a metric definition or edge case vague and the worker model will pick a plausible assumption of its own — spelling it out upfront saves rework.
+- **Prefer a fresh focused run over long `--resume` chains**: `--resume` shines for 2–3 targeted fixes, but deep session histories snowball context and hit turn limits faster than a clean run pointing to exact files.
+- **Keep editorial final review on high-craft deliverables**: let Oi do the 90% heavy lifting cheaply, then spend 30 seconds having your main agent verify subtle logic flips and visual polish.
 
 ---
 
@@ -105,7 +104,7 @@ git clone https://github.com/duyuze39/oi.git && cd oi
 bash scripts/install.sh --preset deepseek --host grok-bot --api-key "<YOUR_API_KEY>"
 
 # Or run the standalone single-file installer directly
-bash dist/deploy-oi.sh --preset openrouter --host claude-code --model "anthropic/claude-sonnet-4" --api-key "<YOUR_API_KEY>"
+bash dist/deploy-oi.sh --preset openrouter --host claude-code --model "anthropic/claude-sonnet-5-5" --api-key "<YOUR_API_KEY>"
 bash dist/deploy-oi.sh --preset google-gemini --host antigravity --api-key "<YOUR_GEMINI_API_KEY>"
 ```
 
@@ -120,10 +119,10 @@ oi --dir ./project --task-file ./project/task.md    # Execute a task written in 
 oi --dir ./repo --mode readonly --prompt "..."      # Strict read-only analysis
 oi --dir ./project --resume <SESSION_ID> --prompt "..." # Resume or request targeted edits
 
-oi --set-model <NEW_MODEL> [--tier flagship]        # Probe new model before atomically updating config
-oi --configure-profile openai --preset openai-codex --api-key "<KEY>" --set-default --auto-install-runner
+oi --set-model <NEW_MODEL>                          # Probe new model before atomically updating config
+oi --configure-profile stepfun --preset stepfun-cn --api-key "<KEY>" --set-default
 oi --use-profile deepseek                           # Switch default profile
-oi --set-tier flagship --policy-note "..."          # Adjust delegation tier & custom policy
+oi --set-tier fast --policy-note "..."              # Adjust delegation tier (fast / standard / flagship)
 oi --set-attribution off                            # Toggle attribution footer (on / off)
 ```
 
@@ -136,6 +135,7 @@ oi/
 ├── AGENT_INSTALL.md                 # 4-question interactive onboarding protocol for AI agents
 ├── README.md                        # English documentation (main)
 ├── README_CN.md                     # Simplified Chinese documentation
+├── CHANGELOG.md                     # Release changelog
 ├── LICENSE                          # MIT License
 ├── bin/oi                           # Single-file Python 3 stdlib execution engine
 ├── hosts/                           # Symmetrical host integration packs
@@ -164,6 +164,8 @@ python3 -m unittest discover -s tests -v
 ```
 
 ## Author & License
+
+Current release: `v0.2.0` · [Changelog](CHANGELOG.md)
 
 Created by [Yuze DU (@duyuze39)](https://github.com/duyuze39).
 

@@ -26,7 +26,9 @@ import time
 from pathlib import Path
 from typing import Any
 
-# 退出码定义
+# 版本与退出码定义
+OI_VERSION = "0.2.0"
+
 EXIT_SUCCESS = 0
 EXIT_ERROR = 1
 EXIT_CONFIG_ERROR = 2
@@ -45,16 +47,40 @@ PROVIDER_PRESETS: dict[str, dict[str, str]] = {
     "deepseek": {
         "runner": "claude",
         "base_url": "https://api.deepseek.com/anthropic",
-        "model": "deepseek-chat",
+        "model": "deepseek-flash",
         "tier": "standard",
         "profile_name": "deepseek",
-        "description": "DeepSeek official Anthropic-compatible API",
+        "description": "DeepSeek official Anthropic-compatible API (deepseek-flash / deepseek-v4-pro)",
+    },
+    "stepfun-cn": {
+        "runner": "claude",
+        "base_url": "https://api.stepfun.com/step_plan",
+        "model": "step-5",
+        "tier": "standard",
+        "profile_name": "stepfun",
+        "description": "StepFun Step Plan (CN)",
+    },
+    "stepfun-global": {
+        "runner": "claude",
+        "base_url": "https://api.stepfun.ai/step_plan",
+        "model": "step-5",
+        "tier": "standard",
+        "profile_name": "stepfun",
+        "description": "StepFun Step Plan (Global)",
+    },
+    "google-gemini": {
+        "runner": "gemini",
+        "base_url": "",
+        "model": "",
+        "tier": "standard",
+        "profile_name": "google",
+        "description": "Google Gemini CLI (auto-routes Gemini 4; works with Gemini API / Google AI Pro credits)",
     },
     "openrouter": {
         "runner": "claude",
         "base_url": "https://openrouter.ai/api",
         "model": "",
-        "tier": "flagship",
+        "tier": "standard",
         "profile_name": "openrouter",
         "description": "OpenRouter Anthropic skin (300+ models)",
     },
@@ -62,38 +88,22 @@ PROVIDER_PRESETS: dict[str, dict[str, str]] = {
         "runner": "codex",
         "base_url": "",
         "model": "",
-        "tier": "flagship",
+        "tier": "standard",
         "profile_name": "openai",
-        "description": "OpenAI Codex CLI (official)",
-    },
-    "google-gemini": {
-        "runner": "gemini",
-        "base_url": "",
-        "model": "gemini-2.5-pro",
-        "tier": "flagship",
-        "profile_name": "google",
-        "description": "Google Gemini CLI",
-    },
-    "google-agy": {
-        "runner": "agy",
-        "base_url": "",
-        "model": "",
-        "tier": "flagship",
-        "profile_name": "google-agy",
-        "description": "Google Antigravity CLI",
+        "description": "OpenAI Codex CLI (official default, e.g. gpt-6.1-sol)",
     },
     "anthropic": {
         "runner": "claude",
         "base_url": "",
         "model": "",
-        "tier": "flagship",
+        "tier": "standard",
         "profile_name": "anthropic",
-        "description": "Anthropic official Claude API",
+        "description": "Anthropic official Claude API (CLI default, e.g. claude-sonnet-5-5)",
     },
     "glm-cn": {
         "runner": "claude",
         "base_url": "https://open.bigmodel.cn/api/anthropic",
-        "model": "glm-4.7",
+        "model": "glm-5.3",
         "tier": "standard",
         "profile_name": "glm",
         "description": "Zhipu BigModel / GLM Coding Plan (CN)",
@@ -101,7 +111,7 @@ PROVIDER_PRESETS: dict[str, dict[str, str]] = {
     "glm-global": {
         "runner": "claude",
         "base_url": "https://api.z.ai/api/anthropic",
-        "model": "glm-4.7",
+        "model": "glm-5.3",
         "tier": "standard",
         "profile_name": "glm",
         "description": "Z.ai / GLM Coding Plan (Global)",
@@ -109,7 +119,7 @@ PROVIDER_PRESETS: dict[str, dict[str, str]] = {
     "kimi-cn": {
         "runner": "claude",
         "base_url": "https://api.moonshot.cn/anthropic",
-        "model": "kimi-k2-thinking",
+        "model": "kimi-k3.1-pro",
         "tier": "standard",
         "profile_name": "kimi",
         "description": "Moonshot AI / Kimi (CN)",
@@ -117,7 +127,7 @@ PROVIDER_PRESETS: dict[str, dict[str, str]] = {
     "kimi-global": {
         "runner": "claude",
         "base_url": "https://api.moonshot.ai/anthropic",
-        "model": "kimi-k2-thinking",
+        "model": "kimi-k3.1-pro",
         "tier": "standard",
         "profile_name": "kimi",
         "description": "Moonshot AI / Kimi (Global)",
@@ -141,7 +151,7 @@ PROVIDER_PRESETS: dict[str, dict[str, str]] = {
     "qwen-cn": {
         "runner": "claude",
         "base_url": "https://coding.dashscope.aliyuncs.com/apps/anthropic",
-        "model": "qwen3.7-plus",
+        "model": "auto",
         "tier": "standard",
         "profile_name": "qwen",
         "description": "Alibaba Cloud DashScope Coding Plan (CN)",
@@ -149,7 +159,7 @@ PROVIDER_PRESETS: dict[str, dict[str, str]] = {
     "qwen-global": {
         "runner": "claude",
         "base_url": "https://coding-intl.dashscope.aliyuncs.com/apps/anthropic",
-        "model": "qwen3.7-plus",
+        "model": "auto",
         "tier": "standard",
         "profile_name": "qwen",
         "description": "Alibaba Cloud Model Studio Coding Plan (Global)",
@@ -162,21 +172,13 @@ PROVIDER_PRESETS: dict[str, dict[str, str]] = {
         "profile_name": "ark",
         "description": "Volcengine Ark Coding Plan (CN)",
     },
-    "stepfun-cn": {
-        "runner": "claude",
-        "base_url": "https://api.stepfun.com/step_plan",
-        "model": "step-5",
+    "google-agy": {
+        "runner": "agy",
+        "base_url": "",
+        "model": "",
         "tier": "standard",
-        "profile_name": "stepfun",
-        "description": "StepFun Step Plan (CN)",
-    },
-    "stepfun-global": {
-        "runner": "claude",
-        "base_url": "https://api.stepfun.ai/step_plan",
-        "model": "step-5",
-        "tier": "standard",
-        "profile_name": "stepfun",
-        "description": "StepFun Step Plan (Global)",
+        "profile_name": "google-agy",
+        "description": "Google Antigravity CLI (optional advanced runner)",
     },
     "anthropic-compat": {
         "runner": "claude",
@@ -1346,6 +1348,7 @@ def run_show_config(cfg: dict[str, Any], storage_mode: str, backing_path: Path, 
     attribution_on = bool(cfg.get("attribution", True))
     lines = [
         "STATUS: CONFIG_OK",
+        f"VERSION: {OI_VERSION}",
         f"CONFIG_FILE: {backing_path}",
         f"STORAGE_MODE: {storage_mode}",
         f"DEFAULT_PROFILE: {cfg['default_profile']}",
@@ -1753,6 +1756,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         prog="oi",
         description="Oi (Outsourcing Intelligence)：面向任意 AI Agent 的多厂商可插拔无头外包执行引擎",
     )
+    parser.add_argument("--version", action="version", version=f"oi {OI_VERSION}")
     parser.add_argument("--dir", default=".", help="任务工作目录（默认当前目录）")
     task_group = parser.add_mutually_exclusive_group()
     task_group.add_argument("--task-file", help="任务说明文件路径（推荐，避免转义问题）")

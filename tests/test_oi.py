@@ -1294,6 +1294,37 @@ class OiTestCase(unittest.TestCase):
         self.assertTrue((agy_home / ".gemini" / "config" / "skills" / "oi" / "SKILL.md").is_file())
         self.assertTrue((agy_home / ".gemini" / "config" / "agents" / "oi" / "agent.md").is_file())
 
+    def test_all_presets_default_to_standard_tier_and_fresh_models(self) -> None:
+        mod = load_oi_module()
+        presets = mod.PROVIDER_PRESETS
+        self.assertEqual(len(presets), 18)
+        for name, meta in presets.items():
+            self.assertEqual(meta["tier"], "standard", f"预设 {name} 默认档位应为 standard")
+
+        self.assertEqual(presets["deepseek"]["model"], "deepseek-flash")
+        self.assertEqual(presets["stepfun-cn"]["model"], "step-5")
+        self.assertEqual(presets["google-gemini"]["model"], "")
+        self.assertEqual(presets["openai-codex"]["model"], "")
+        self.assertEqual(presets["anthropic"]["model"], "")
+        self.assertEqual(presets["glm-cn"]["model"], "glm-5.3")
+        self.assertEqual(presets["kimi-cn"]["model"], "kimi-k3.1-pro")
+        self.assertEqual(presets["minimax-cn"]["model"], "MiniMax-M4")
+        self.assertEqual(presets["qwen-cn"]["model"], "auto")
+        self.assertEqual(presets["volcengine-ark"]["model"], "ark-code-latest")
+
+        # 确认 stepfun-cn 在顺序上已前置到开头区段
+        keys = list(presets.keys())
+        self.assertLess(keys.index("stepfun-cn"), keys.index("glm-cn"))
+
+    def test_version_flag_and_show_config_version(self) -> None:
+        ver_proc = self.run_oi(["--version"])
+        self.assertEqual(ver_proc.returncode, 0, ver_proc.stdout + ver_proc.stderr)
+        self.assertIn("oi 0.2.0", ver_proc.stdout)
+
+        show_proc = self.run_oi(["--show-config"])
+        self.assertEqual(show_proc.returncode, 0, show_proc.stdout + show_proc.stderr)
+        self.assertIn("VERSION: 0.2.0", show_proc.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
