@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+._*
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# Oi runtime state & sensitive local configs
+.oi/
+*.env
+.env.*
+*.bak.*
+config.json
