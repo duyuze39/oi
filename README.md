@@ -1,160 +1,226 @@
 # Oi — Outsourcing Intelligence
 
-> **Save tokens on your primary AI subscription. Keep your smartest agent focused on architecture, taste, and user alignment — and outsource token-heavy grunt work through one zero-dependency CLI to low-cost APIs, monthly Coding Plans, or bonus API credits bundled with subscriptions like Google AI Pro.**
-
 English | [简体中文](README_CN.md)
 
+**Oi sends the long, token-heavy part of an agent task to a headless CLI you configure, and returns a short receipt to the agent you already use.**
+
+It is one Python 3 file, [`bin/oi`](bin/oi) (standard library only), plus a 14-line [`SKILL.md`](hosts/generic/skills/oi/SKILL.md). The main agent keeps the outline, the taste, and the final edit. Oi runs the bulk of the work through an existing runner — `claude`, `codex`, `gemini`, or `agy` — against a low-cost API, a monthly coding plan, or bundled credits such as the Gemini API / Google AI Pro.
+
+**Who it is for.** People who already work in a primary agent — [Grok Bot](hosts/grok-bot/README.md), [Google Antigravity](hosts/antigravity/README.md), [Claude Code, Codex CLI, or Cursor](hosts/claude-code/README.md), [OpenClaw, or any other terminal agent](hosts/generic/README.md) — and who already have a second account they would rather spend on logs, data cleanup, translation, repetitive tests, and long drafts.
+
+**What stays in context.** The host skill is the routing gate, a three-step craft loop, attribution, and stop-loss rules (the file is 14 lines). Provider and model changes live in `ADMIN.md` beside that skill and are read only when you ask to reconfigure. API keys stay in `~/.config/oi/config.json` (mode `0600`) and are redacted from stdout and from `.oi/` artifacts.
+
+Current release: `v0.2.0` · [Changelog](CHANGELOG.md)
+
 ---
 
-## Zero-Friction Setup: Just Send This Repo to Your Agent
+## Try it in two minutes
 
-You do not need to read shell scripts or configure environment variables by hand. Whether you use a **Personal Agent** like **Grok Bot**, a **coding / workbench agent** like **Antigravity, Claude Code, or Cursor**, or any other terminal-capable agent (such as **OpenClaw**), simply paste the prompt below. Your agent will read [`AGENT_INSTALL.md`](AGENT_INSTALL.md), inspect your environment silently, and guide you through **4 short multiple-choice questions** to finish a tailored setup:
+You need Python 3. A real task also needs an API key and that preset's runner on `PATH`. Most presets, including the example below, use `claude`.
 
-```markdown
-Please read `AGENT_INSTALL.md` in this repository, inspect my environment silently, and walk me through the 4 short setup questions to install and verify Oi (Outsourcing Intelligence) according to my preferred host style, backend provider/model, delegation tier, and attribution preference: https://github.com/duyuze39/oi
+From a checkout, with no key and no install:
+
+```bash
+git clone https://github.com/duyuze39/oi.git
+cd oi
+python3 bin/oi --list-presets
+python3 bin/oi --help
 ```
 
+`deepseek` is the shortest full example: runner `claude`, model `deepseek-flash`, endpoint `https://api.deepseek.com/anthropic`. Export `OI_API_KEY` in this shell first (the installer also reads `STEP_PLAN_API_KEY` when `--api-key` is omitted). The key is written to `~/.config/oi/config.json` and is not printed. If neither variable is set, the installer still copies `oi` and the skill, runs `oi --show-config`, and skips the live self-test.
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+bash scripts/install.sh --preset deepseek --host generic --api-key "$OI_API_KEY"
+```
+
+`--host generic` installs the neutral skill to `~/.agents/skills/oi/`. The same script copies `oi` to `~/.local/bin/oi` (and symlinks `~/bin/oi`). If `claude` is missing, the installer runs the hint stored in `bin/oi` (the Claude Code install script, then `npm install -g @anthropic-ai/claude-code`). Pass `--skip-runner-install` to skip that. Pass `--skip-self-test` to install without a live call.
+
+When a real key and the runner are both present, the installer runs `oi --show-config` (no secrets) and `oi --self-test`. A passing self-test prints `STATUS: SELF_TEST_PASSED`.
+
+One task after that:
+
+```bash
+mkdir -p "$HOME/oi-demo"
+cat > "$HOME/oi-demo/task.md" << 'EOF'
+Create hello.md in this directory.
+The file must contain the heading `# Hello from Oi` and nothing else.
+Do not create any other files.
+EOF
+
+oi --dir "$HOME/oi-demo" --task-file "$HOME/oi-demo/task.md"
+```
+
+A run always prints a receipt. The skill tells the host to read `STATUS`, `CHANGED_FILES`, `SESSION_ID`, and `SUMMARY`. The command also prints `SUBTYPE`, `MODE`, `DURATION_SEC`, and `TURNS`. Shortened:
+
+```text
+STATUS: SUCCESS
+PROVIDER: deepseek
+RUNNER: claude
+MODEL: deepseek-flash
+TIER: standard
+SESSION_ID: <id, or none when the runner returns none>
+CHANGED_FILES:
+- hello.md (<size> bytes)
+FULL_RESULT_FILE: <work-dir>/.oi/last-result.md
+SUMMARY:
+<short result>
+```
+
+Read-only, no file writes:
+
+```bash
+oi --dir "$HOME/oi-demo" --mode readonly --prompt "List the files in this directory in one sentence."
+```
+
+New shells pick up `~/.local/bin` from the `PATH` snippet the installer appends to `~/.bashrc`, `~/.zshrc`, and `~/.profile`. Omitting `--host` selects `personal`, the alias of `grok-bot`. `openrouter` and `anthropic-compat` store no model id: pass `--model`, and for `anthropic-compat` also `--base-url`.
+
 ---
 
-## Why Oi (Outsourcing Intelligence)?
+## Or hand the install to your agent
 
-When we work with a frontier Personal Agent or coding workbench (such as Grok, Claude, or Antigravity), two things drain your primary subscription tokens fast:
-1. **High-token mechanical chores** — reading long logs, cleaning CSV/JSON datasets, translating files, writing repetitive unit tests, or scaffolding boilerplate HTML/scripts. Yet most people already have cheap compute available — whether via low-cost APIs, monthly Coding Plans, or bonus API credits included with subscriptions like Google AI Pro.
-2. **Bloated skill prompts & multi-bot babysitting** — loading 200-line orchestration skills into every turn wastes context tokens before you even ask a question, while "agent chatrooms" often burn extra tokens negotiating control.
+Paste this to an agent that can run a terminal. It should follow [`AGENT_INSTALL.md`](AGENT_INSTALL.md): a read-only preflight, then four choices (host, preset, tier and attribution, key now or later), then install and verify. The protocol tells the agent not to print `~/.config/oi/`.
 
-**Oi takes the opposite path:**
-- **Single-file Python 3 stdlib engine (`bin/oi`)**: zero `pip` dependencies, atomic `0600` config storage, strict secret redaction across `stdout` and `.oi/` artifacts, and uniform structured receipts (`STATUS`, `CHANGED_FILES`, `SESSION_ID`, `SUMMARY`).
-- **Progressive disclosure (~14-line `SKILL.md` + 0-cost `ADMIN.md`)**: only ~14 lines stay loaded in your main Agent's context window (routing gate, 3-step craft workflow, conditional attribution, stop-loss rules). Provider-switching and model-upgrade instructions live in `ADMIN.md` and are read only when you ask to reconfigure.
-- **Your main Agent keeps editorial control**: Oi does not compete with your primary Agent. Your primary Agent decides *what* to build and *how* it should feel, delegates the bulk production to Oi, reviews the deliverable, and performs final polish.
+```markdown
+Please read `AGENT_INSTALL.md` in this repository and walk me through its 4 short setup questions to install and verify Oi: https://github.com/duyuze39/oi
+```
+
+Other wordings: [`prompts/main-bot-deploy.md`](prompts/main-bot-deploy.md). The same flags work with the single-file bundle [`dist/deploy-oi.sh`](dist/deploy-oi.sh), rebuilt by [`scripts/build-bundle.sh`](scripts/build-bundle.sh).
 
 ---
 
-## Mainstream Backends & Open Extensibility
+## Host packs
 
-Oi wraps **4 official headless CLI runners** (`claude`, `codex`, `gemini`, `agy`) and lets you store multiple isolated profiles in `~/.config/oi/config.json` (`0600`), switching anytime via `oi --use-profile <name>` or `--profile <name>`.
+Install with `--host`. Each pack is a 14-line `SKILL.md` plus an on-demand `ADMIN.md`. Guides:
 
-**1. Global Mainstream & Official CLIs**
+| `--host` | For | Installed path | Guide |
+| :--- | :--- | :--- | :--- |
+| `grok-bot` (alias `personal`, the installer default) | Grok Bot and similar personal agents. Urgent, one-line, and browser-login work stays with the host. | `~/.grok/skills/oi/`. If `~/agent-data/workflows` exists, the installer also syncs `~/agent-data/workflows/oi/`. | [hosts/grok-bot/README.md](hosts/grok-bot/README.md) |
+| `antigravity` | Google Antigravity. Also installs the background dispatcher. Alias `workbench` installs the skill only, unless you add `--install-antigravity-agent`. | `~/.gemini/config/skills/oi/` and `~/.gemini/config/agents/oi/agent.md` | [hosts/antigravity/README.md](hosts/antigravity/README.md) |
+| `claude-code` | Claude Code, Codex CLI, and Cursor. Optional two-line snippet for `~/.claude/CLAUDE.md`. | `~/.claude/skills/oi/` | [hosts/claude-code/README.md](hosts/claude-code/README.md) · [snippet](hosts/claude-code/claude-md-snippet.md) |
+| `generic` | OpenClaw or any other terminal agent. `--skill-dir` adds another copy. | `~/.agents/skills/oi/` | [hosts/generic/README.md](hosts/generic/README.md) |
 
-| Preset ID | Runner | Endpoint / Integration | Default / Tracked Model |
+The three skill texts are [generic](hosts/generic/skills/oi/SKILL.md), [grok-bot](hosts/grok-bot/skills/oi/SKILL.md), and [antigravity](hosts/antigravity/skills/oi/SKILL.md). `claude-code` installs the generic text. When `~/.agents/skills` already exists, every host except `generic` also symlinks `~/.agents/skills/oi` to the primary skill directory. `generic` instead symlinks `~/.claude/skills/oi` when `~/.claude/skills` exists.
+
+---
+
+## How a delegated task runs
+
+Every built-in preset defaults to tier `standard`. Change it with `oi --set-tier fast|standard|flagship`. `oi --show-config` prints the active `POLICY` string from `bin/oi`.
+
+- **`fast`** — summaries, translation, data cleaning, format conversion, small scripts.
+- **`standard`** — those chores finish from `CHANGED_FILES` and `SUMMARY`, without the main agent re-reading the whole input. Research and high-craft work (reports, plans, long HTML) follows three stages: the main agent writes structure and acceptance rules in `task.md`; Oi writes the draft under `--dir`; the main agent reviews and may send 2–3 concrete notes with `--resume <SESSION_ID>`, at most two rounds, then does the final polish.
+- **`flagship`** — on a frontier backend you chose, Oi may also draft the initial structure. The main agent still does the light final pass.
+
+`--mode` (default `full`):
+
+- `full` — execute in the work directory. Running as root downgrades this to edit-approval plus an explicit tool allowlist.
+- `edit` — edits only.
+- `readonly` — inspection only.
+
+Stdout is the receipt. The full body is also stored at `<work-dir>/.oi/last-result.md`, and the raw run (with stderr) at `.oi/last-run.json`. Secrets are replaced with `***REDACTED***`. Snapshot diffs skip `.git`, `node_modules`, `__pycache__`, `.venv`, and `.oi`.
+
+Stop-loss exit codes: `10` auth, `11` rate limit, `12` model not found, `13` max turns (the receipt includes an `--resume` hint), `124` timeout, `2` config error. The skill tells the host to report `10` and `11` immediately. Harmless `[claude-code:unrecognized_model]` lines are dropped from `SUMMARY` and kept in `.oi/last-run.json`.
+
+On the `claude` runner, a non-empty `base_url` removes `ANTHROPIC_API_KEY` from the child environment and sets `ANTHROPIC_DEFAULT_SONNET_MODEL`, `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_HAIKU_MODEL`, and `CLAUDE_CODE_SUBAGENT_MODEL` to the active model.
+
+Attribution defaults to on for a new config. `oi --set-attribution off` turns the footer off. With it on, the skill credits `PROVIDER / MODEL` from the receipt.
+
+Practical habits that match the skill:
+
+- Write the metric, the edge case, and the output shape in `task.md`.
+- Use `--resume` for two or three targeted fixes. A long session hits `--max-turns` (default 25) sooner than a new run that names the files.
+- Keep the last review of high-craft output on the main agent.
+
+---
+
+## CLI
+
+```bash
+oi --version
+oi --list-presets
+oi --show-config
+oi --self-test
+
+oi --dir ./project --task-file ./project/task.md
+oi --dir ./repo --mode readonly --prompt "..."
+oi --dir ./project --resume <SESSION_ID> --prompt "..."
+
+oi --set-model <NEW_MODEL>                 # probes first; --no-verify writes offline
+oi --set-tier standard                     # fast | standard | flagship
+oi --set-attribution on                    # or off
+oi --use-profile <name>                    # change the saved default
+oi --profile <name>                        # this invocation only
+oi --configure-profile stepfun --preset stepfun-cn --api-key "<KEY>" --set-default
+```
+
+`--task-file` and `--prompt` are mutually exclusive. `--prompt -` reads stdin. Other defaults: `--timeout 600`, `--max-summary-chars 2500`, `--dir .`. `oi --configure-profile` can pass `--runner`, `--base-url`, `--model`, `--tier`, and `--auto-install-runner`.
+
+---
+
+## Presets
+
+Eighteen presets ship in `bin/oi`. `oi --list-presets` prints runner, profile name, model, tier, and base URL. All of them default to tier `standard`. Several vendors have a `-global` twin with the same model and a different base URL: `stepfun-global`, `glm-global`, `kimi-global`, `minimax-global`, `qwen-global`.
+
+| Preset | Runner | Base URL | Model stored by the preset |
 | :--- | :--- | :--- | :--- |
 | `deepseek` | `claude` | `https://api.deepseek.com/anthropic` | `deepseek-flash` |
-| `google-gemini` | `gemini` | Google Gemini CLI (Gemini API / Google AI Pro bundled credits) | *CLI default `Auto` (auto-routes Gemini 4)* |
-| `openrouter` | `claude` | `https://openrouter.ai/api` (300+ models) | *user-specified, e.g. `anthropic/claude-sonnet-5-5`* |
-| `openai-codex` | `codex` | OpenAI official `codex exec` | *CLI default (e.g. `gpt-6.1-sol`)* |
-| `anthropic` | `claude` | Anthropic official API | *CLI default (e.g. `claude-sonnet-5-5`)* |
-
-**2. Popular Coding Plans (CN & Global)**
-
-| Preset ID | Runner | Endpoint (`-global` variants also built in) | Default / Rolling Model |
-| :--- | :--- | :--- | :--- |
+| `google-gemini` | `gemini` | runner default | empty (preset text: Gemini CLI auto-routes Gemini 4; Gemini API / Google AI Pro credits) |
+| `openrouter` | `claude` | `https://openrouter.ai/api` | empty (pass `--model`; preset text: Anthropic-compatible skin, 300+ models) |
+| `openai-codex` | `codex` | runner default | empty (preset text: Codex CLI default, e.g. `gpt-6.1-sol`) |
+| `anthropic` | `claude` | runner default | empty (preset text: CLI default, e.g. `claude-sonnet-5-5`) |
+| `google-agy` | `agy` | runner default | empty (Antigravity CLI) |
 | `stepfun-cn` | `claude` | `https://api.stepfun.com/step_plan` | `step-5` |
 | `glm-cn` | `claude` | `https://open.bigmodel.cn/api/anthropic` | `glm-5.3` |
 | `kimi-cn` | `claude` | `https://api.moonshot.cn/anthropic` | `kimi-k3.1-pro` |
 | `minimax-cn` | `claude` | `https://api.minimaxi.com/anthropic` | `MiniMax-M4` |
-| `qwen-cn` | `claude` | `https://coding.dashscope.aliyuncs.com/apps/anthropic` | `auto` (official router) |
+| `qwen-cn` | `claude` | `https://coding.dashscope.aliyuncs.com/apps/anthropic` | `auto` |
 | `volcengine-ark` | `claude` | `https://ark.cn-beijing.volces.com/api/coding` | `ark-code-latest` |
+| `anthropic-compat` | `claude` | empty until you pass `--base-url` | empty until you pass `--model` |
 
-- **Not limited to built-in presets**: connect any Anthropic-compatible platform or custom gateway (LiteLLM / Claude Code Router / One API) using `--preset anthropic-compat --base-url "<URL>" --model "<MODEL>"`. Global endpoints (`stepfun-global`, `glm-global`, `kimi-global`, `minimax-global`, `qwen-global`) are included as well — run `oi --list-presets` to inspect all 18 presets.
-- **Every preset defaults to `standard` tier**: aligned with Oi's core design — your main agent owns structure and taste while Oi handles heavy execution. Downgrade cheap mechanical workers with `oi --set-tier fast`, or opt into `oi --set-tier flagship` only when using a frontier backend you deliberately want to draft initial structures.
-- **Optional advanced runner**: `google-agy` is also available for headless execution via the Google Antigravity CLI (`agy`).
-
-> **Compatibility safeguard**: Whenever a third-party `base_url` is active on the `claude` runner, `oi` automatically strips any cached `ANTHROPIC_API_KEY` (to avoid Anthropic OAuth credential conflicts) and pins `ANTHROPIC_DEFAULT_SONNET_MODEL`, `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_HAIKU_MODEL`, and `CLAUDE_CODE_SUBAGENT_MODEL` to your active model so internal sub-calls never 404.
-
----
-
-## Architecture & Key Design Choices
-
-### 1. Host Integration Packs (`hosts/`)
-Different agents work at different tempos and scan different skill directories. Everything is organized symmetrically under `hosts/` and wired automatically via `--host`:
-- **`grok-bot`** ([`hosts/grok-bot/`](hosts/grok-bot/README.md)): built for Personal Agents like **Grok Bot**. Enforces a strict **speed gate** (urgent, quick-answer, and browser-login tasks stay with the host Agent) and automatically syncs into Grok Bot's real scan directory `~/agent-data/workflows/oi/` when present.
-- **`antigravity`** ([`hosts/antigravity/`](hosts/antigravity/README.md)): built for production IDEs like **Google Antigravity**, enabling parallel async outsourcing and automatically installing the background dispatcher subagent `~/.gemini/config/agents/oi/agent.md`.
-- **`claude-code`** ([`hosts/claude-code/`](hosts/claude-code/README.md)): built for **Claude Code, Codex CLI, and Cursor**, installing the host-neutral 14-line skill into `~/.claude/skills/oi/` with an optional 2-line `CLAUDE.md` snippet.
-- **`generic`** ([`hosts/generic/`](hosts/generic/README.md)): host-neutral setup for **OpenClaw** or any other terminal-capable Agent (`~/.agents/skills/oi/` or custom `--skill-dir`).
-
-### 2. Three Dynamic Delegation Tiers (`--tier`)
-- **`fast`**: mechanical chores only (summaries, translation, data cleaning, small scripts).
-- **`standard`** *(default)*: mechanical work runs end-to-end without re-reading full inputs; research and high-craft deliverables follow the **Three-Stage Craft Loop**:
-  1. Main Agent sets the outline, acceptance rules, and visual/editorial tone in `task.md`.
-  2. Oi generates the full first draft cleanly in the target directory.
-  3. Main Agent inspects aesthetics and logic, optionally sends back 2–3 concrete `--resume` annotations (at most 2 rounds), and applies final polish.
-- **`flagship`**: when plugged into a frontier model, Oi may also propose initial research structures and draft layouts while your primary Agent performs lightweight final curation.
-
-### 3. Safety, Sandboxing & Clean Receipts
-- **Mode isolation**: `--mode full` (full workspace execution, automatically downgraded to `acceptEdits` + explicit tool allowlist when running as `root`), `--mode edit` (edit-only approval), and `--mode readonly` (strict read-only inspection).
-- **Secret isolation & redaction**: keys live exclusively in `~/.config/oi/config.json` (`chmod 600`) and are scrubbed from `stdout`, `.oi/last-result.md`, and `.oi/last-run.json`.
-- **Stop-loss exit codes**: `10` (`AUTH_ERROR`), `11` (`RATE_LIMITED`), `12` (`MODEL_NOT_FOUND`), `13` (`MAX_TURNS`, emitted with exact `--resume` hint), `124` (`TIMEOUT`). Harmless third-party CLI stderr warnings (such as `[claude-code:unrecognized_model]`) are filtered out of `SUMMARY` while preserved in `.oi/last-run.json`.
-
----
-
-## Practical Rules of Thumb
-
-- **Pin down edge semantics in `task.md`**: leave a metric definition or edge case vague and the worker model will pick a plausible assumption of its own — spelling it out upfront saves rework.
-- **Prefer a fresh focused run over long `--resume` chains**: `--resume` shines for 2–3 targeted fixes, but deep session histories snowball context and hit turn limits faster than a clean run pointing to exact files.
-- **Keep editorial final review on high-craft deliverables**: let Oi do the 90% heavy lifting cheaply, then spend 30 seconds having your main agent verify subtle logic flips and visual polish.
-
----
-
-## Manual Installation & CLI Quick Reference
-
-If you prefer installing manually without an Agent:
+`anthropic-compat` is the custom gateway preset (LiteLLM, Claude Code Router, One API, or any other Anthropic-compatible endpoint):
 
 ```bash
-# Clone & install (example: Grok Bot with DeepSeek)
-git clone https://github.com/duyuze39/oi.git && cd oi
-bash scripts/install.sh --preset deepseek --host grok-bot --api-key "<YOUR_API_KEY>"
-
-# Or run the standalone single-file installer directly
-bash dist/deploy-oi.sh --preset openrouter --host claude-code --model "anthropic/claude-sonnet-5-5" --api-key "<YOUR_API_KEY>"
-bash dist/deploy-oi.sh --preset google-gemini --host antigravity --api-key "<YOUR_GEMINI_API_KEY>"
+oi --configure-profile custom --preset anthropic-compat \
+  --base-url "<URL>" --model "<MODEL>" --api-key "<KEY>" --set-default
 ```
 
-Daily & management commands:
+Profiles sit side by side in the same `config.json`. `oi --use-profile <name>` switches the default. The name written for each preset (`deepseek`, `stepfun`, `google`, `openrouter`, `openai`, `anthropic`, `glm`, `kimi`, `minimax`, `qwen`, `ark`, `google-agy`, `custom`) is what `--list-presets` shows as `profile=`. A vendor's CN and global presets share that name, so configuring the other one replaces the same profile's base URL.
 
-```bash
-oi --list-presets                                   # List all 18 built-in provider presets
-oi --show-config                                    # Inspect active profile, model, tier & attribution (no secrets)
-oi --self-test                                      # Run probe + deliverable verification
+Runner install hints, used by the installer and by `oi --auto-install-runner`, are also in `bin/oi`:
 
-oi --dir ./project --task-file ./project/task.md    # Execute a task written in task.md
-oi --dir ./repo --mode readonly --prompt "..."      # Strict read-only analysis
-oi --dir ./project --resume <SESSION_ID> --prompt "..." # Resume or request targeted edits
-
-oi --set-model <NEW_MODEL>                          # Probe new model before atomically updating config
-oi --configure-profile stepfun --preset stepfun-cn --api-key "<KEY>" --set-default
-oi --use-profile deepseek                           # Switch default profile
-oi --set-tier fast --policy-note "..."              # Adjust delegation tier (fast / standard / flagship)
-oi --set-attribution off                            # Toggle attribution footer (on / off)
-```
+| Runner | Hint |
+| :--- | :--- |
+| `claude` | `curl -fsSL https://claude.ai/install.sh \| bash` or `npm install -g @anthropic-ai/claude-code` |
+| `codex` | `npm install -g @openai/codex` |
+| `gemini` | `npm install -g @google/gemini-cli` |
+| `agy` | `curl -fsSL https://antigravity.google/cli/install.sh \| bash` |
 
 ---
 
-## Directory Layout
+## Layout
 
 ```text
 oi/
-├── AGENT_INSTALL.md                 # 4-question interactive onboarding protocol for AI agents
-├── README.md                        # English documentation (main)
-├── README_CN.md                     # Simplified Chinese documentation
-├── CHANGELOG.md                     # Release changelog
-├── LICENSE                          # MIT License
-├── bin/oi                           # Single-file Python 3 stdlib execution engine
-├── hosts/                           # Symmetrical host integration packs
-│   ├── grok-bot/                    # Personal Agent speed-gate skill + workflows guide
-│   ├── antigravity/                 # Workbench parallel skill + background subagent agent.md
-│   ├── claude-code/                 # Claude Code / Codex / Cursor guide + CLAUDE.md snippet
-│   └── generic/                     # Host-neutral skill for OpenClaw & custom CLI agents
-├── prompts/
-│   └── main-bot-deploy.md           # Ready-to-send prompt templates for any AI agent
-├── scripts/
-│   ├── install.sh                   # Single-source installer reading presets from bin/oi
-│   └── build-bundle.sh              # Bundles everything into dist/deploy-oi.sh
-├── dist/deploy-oi.sh                # Self-contained single-file installer bundle
-└── tests/test_oi.py                 # Full unit tests & sandboxed end-to-end verification
+├── AGENT_INSTALL.md                 # 4-question install protocol for an agent
+├── README.md                        # English
+├── README_CN.md                     # Simplified Chinese
+├── CHANGELOG.md
+├── LICENSE                          # MIT
+├── bin/oi                           # the CLI
+├── hosts/
+│   ├── grok-bot/                    # skill, ADMIN, workflows notes, sub-bot prompt
+│   ├── antigravity/                 # skill, ADMIN, agents/oi/agent.md
+│   ├── claude-code/                 # guide + optional CLAUDE.md snippet
+│   └── generic/                     # neutral skill + ADMIN
+├── prompts/main-bot-deploy.md
+├── scripts/install.sh               # installer; presets are read from bin/oi
+├── scripts/build-bundle.sh
+├── dist/deploy-oi.sh                # single-file installer bundle
+└── tests/test_oi.py
 ```
 
----
-
-## Testing & Verification
+## Tests
 
 ```bash
 bash scripts/build-bundle.sh
@@ -163,9 +229,7 @@ python3 -m py_compile bin/oi tests/test_oi.py
 python3 -m unittest discover -s tests -v
 ```
 
-## Author & License
-
-Current release: `v0.2.0` · [Changelog](CHANGELOG.md)
+## License
 
 Created by [Yuze DU (@duyuze39)](https://github.com/duyuze39).
 
