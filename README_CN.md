@@ -1,6 +1,6 @@
 # Oi（Outsourcing Intelligence，外包智能）
 
-> **让最聪明的主控 Agent 专心做结构设计、审美把关与人类对齐；把高消耗的机械体力活，通过一个零依赖的本地外包引擎甩给你手里闲置的第三方 API 或 Coding Plan。**
+> **节省主力 AI 订阅的 Token 消耗。让最聪明的主控 Agent 专心做结构设计、审美把关与用户对齐；把高消耗的机械体力活，通过一个零依赖的外包引擎交给平价 API、包月 Coding Plan，或 Google AI Pro 等订阅附赠的 API 额度。**
 
 [English](README.md) | 简体中文
 
@@ -8,7 +8,7 @@
 
 ## 零门槛上手：把仓库地址直接发给你的 Agent
 
-你不需要自己读脚本、配环境变量或记参数。只要把下面这段话直接发给你的 **Grok Bot、Antigravity、Claude Code、OpenClaw、Cursor** 或任何带终端权限的 Agent，它就会自动读取 [`AGENT_INSTALL.md`](AGENT_INSTALL.md)，先静默检查本机已有 CLI 和 Skills 目录，再用 **4 个简短选择题**牵引你完成个性化部署并跑通自检：
+你不需要自己读脚本、配环境变量或记参数。无论是像 **Grok Bot** 这样的 **Personal Agent**，还是 **Antigravity、Claude Code、Cursor** 这类编程与产出型 Agent（以及 OpenClaw 等其他具备终端权限的 Agent），只要把下面这段话直接发给它就行。它会自动读取 [`AGENT_INSTALL.md`](AGENT_INSTALL.md)，先静默检查环境里的已有 CLI 和 Skills 目录，再用 **4 个简短选择题**牵引你完成个性化部署并跑通自检：
 
 ```markdown
 请先阅读这个仓库里的 `AGENT_INSTALL.md`，静默检查我当前机器的 CLI 与全局 Skills 目录，再用里面的「4 个简短选择题」引导我按宿主风格、后端厂商/模型、放权档位和署名偏好完成 Oi (Outsourcing Intelligence) 的部署与 `oi --self-test` 自检：https://github.com/duyuze39/oi
@@ -18,7 +18,7 @@
 
 ## 为什么叫 Oi，以及为什么不做看护式多 Bot？
 
-用过几周主控 Agent（无论是个人对话助理，还是 Antigravity 这类产出型工作台）就会发现一个共同的矛盾：真正耗掉你额度的，往往不是最需要思考力的那几步拍板，而是反复读长日志、清洗几千行脏数据、写重复单元测试、或者先搭出一套 800 行 HTML 页面骨架这类**体量大但确定性高**的「生产体力活」。很多时候你手里明明还有闲置的 DeepSeek、OpenRouter、OpenAI Codex、Gemini 或国内各大 Coding Plan 额度，却懒得为每个模型单独维护一套繁琐的本地工程和 Prompt。
+用过几周主控 Agent（无论是 Personal Agent，还是 Antigravity 这类产出型工作台）就会发现一个共同的矛盾：真正耗掉你额度的，往往不是最需要思考力的那几步拍板，而是反复读长日志、清洗几千行脏数据、写重复单元测试、或者先搭出一套 800 行 HTML 页面骨架这类**体量大但确定性高**的「生产体力活」。其实很多人手里并不缺便宜好用的算力——无论是平价 API、包月 Coding Plan，还是像 Google AI Pro 这类 AI 订阅顺手附赠的 API 额度，都很适合拿来分担重体力活、替主力订阅省 Token，只是大家懒得为每个模型单独维护一套繁琐的本地工程和 Prompt。
 
 市面上也有重型多 Agent 编排框架或 MCP 路由网关，但它们经常带来另一个麻烦：为了省额度，先得往主 Agent 的上下文里塞进几百行规则，或者养一群互相对话、相互请示的看护式 Bot，结果沟通本身就吃掉了大量 Token 和时间。**Oi（Outsourcing Intelligence，外包智能）** 选了一条极致克制的路：它是一个纯 Python 3 标准库实现的无头外包执行引擎，把执行权限、目录快照、密钥隔离、断点续跑与错误止损全部收进单文件 `bin/oi`；而常驻在主 Agent 脑子里的规则卡片只有 **14 行**，换模型、接新厂商的手册则完全不常驻，只有在你明确提出「换模型 / 接 Key / 调档」时才按需翻开。主控 Agent 依然掌握唯一的总编辑权和人类对齐标准，Oi 只安静地当一个「派得出、收得回、不出乱」的本地外包团队。
 
@@ -50,9 +50,14 @@ Oi 底层直接复用 **4 个官方无头 CLI 内核**（`claude`、`codex`、`g
 
 ## 核心架构与协作设计
 
-### 一、按宿主性格分流的极薄 Skill（≤ 15 行常驻）
+### 一、按宿主开箱适配的极薄 Skill（≤ 15 行常驻）
 
-同样叫外包，对话式个人助理和 IDE 产出工作台的节奏完全不同。安装脚本通过 `--host` 提供三种经过实测精简的 Skill 模板：面向 Grok Bot、OpenClaw 等个人助手的 **`personal`** 版把「速度与紧急度闸门」放在第一条——用户催快一点、几句话能答完、或依赖浏览器登录态的活绝不外包；面向 Antigravity 等工作台的 **`workbench`** 版则允许在不显著拖慢时效前提下后台异步并行产出，并支持一键附装后台派单子智能体定义；而 **`generic`** 版则去除了特定宿主命名，方便放进 Claude Code、Cursor 或自建 Agent 体系中。低频使用的配置命令全部收进同目录 `ADMIN.md`，日常对话零常驻消耗。
+同样叫外包，Personal Agent 和本地 IDE 编程工作台的节奏完全不同，扫描技能的路径也各不相同。仓库把各宿主配置对称收纳在 `hosts/` 目录下，安装脚本通过 `--host` 精准匹配（低频配置命令全部收进按需翻阅的 `ADMIN.md`，日常零常驻消耗）：
+
+- **`grok-bot`**（[`hosts/grok-bot/`](hosts/grok-bot/README.md)）：面向 **Grok Bot** 等 Personal Agent，内置「速度与紧急度闸门」（用户催快一点、几句话能秒答、或依赖浏览器登录态的活绝不外包）。安装器若检测到云电脑扫描根目录 `~/agent-data/workflows/`，会自动同步一份 `oi/` 过去实现跨 Bot 自动发现（无需寻找不存在的全局 `AGENTS.md`）。
+- **`antigravity`**（[`hosts/antigravity/`](hosts/antigravity/README.md)）：面向 **Google Antigravity** 产出型工作台，在不显著拖慢时效前提下支持异步并行产出，并默认附带安装后台派单子智能体定义 `~/.gemini/config/agents/oi/agent.md`。
+- **`claude-code`**（[`hosts/claude-code/`](hosts/claude-code/README.md)）：面向 **Claude Code / Codex CLI / Cursor** 等开发 Agent，将通用 14 行规则装至 `~/.claude/skills/oi/`，并附可选的 `CLAUDE.md` 2 行触发片段。
+- **`generic`**（[`hosts/generic/`](hosts/generic/README.md)）：面向 **OpenClaw** 或其他任意终端 Agent 的通用中立版，默认装入 `~/.agents/skills/oi/`，并支持 `--skill-dir` 指定任意自定义目录。
 
 ### 二、动态三档放权与高审美三段式把关
 
@@ -85,13 +90,13 @@ Oi 底层直接复用 **4 个官方无头 CLI 内核**（`claude`、`codex`、`g
 如果你习惯自己敲终端命令：
 
 ```bash
-# 方式 1：克隆仓库安装（示例：接入 DeepSeek，personal 宿主风格）
+# 方式 1：克隆仓库安装（示例：Grok Bot 接入 DeepSeek）
 git clone https://github.com/duyuze39/oi.git && cd oi
-bash scripts/install.sh --preset deepseek --host personal --api-key "<你的 API Key>"
+bash scripts/install.sh --preset deepseek --host grok-bot --api-key "<你的 API Key>"
 
-# 方式 2：直接运行全自包含单文件安装包（示例：接入 OpenRouter 或 OpenAI Codex）
-bash dist/deploy-oi.sh --preset openrouter --model "anthropic/claude-sonnet-4" --api-key "<你的 API Key>"
-bash dist/deploy-oi.sh --preset openai-codex --host workbench --api-key "<你的 OpenAI Key>" --install-antigravity-agent
+# 方式 2：直接运行全自包含单文件安装包（示例：OpenRouter，或 Antigravity 盘活 Gemini 额度）
+bash dist/deploy-oi.sh --preset openrouter --host claude-code --model "anthropic/claude-sonnet-4" --api-key "<你的 API Key>"
+bash dist/deploy-oi.sh --preset google-gemini --host antigravity --api-key "<你的 Gemini Key>"
 ```
 
 常用运维与派单命令：
@@ -123,16 +128,13 @@ oi/
 ├── README_CN.md                     # 简体中文完整文档
 ├── LICENSE                          # MIT 开源许可证
 ├── bin/oi                           # 纯 Python 3 标准库核心执行引擎
-├── skills/oi/
-│   ├── SKILL.md                     # ≤ 15 行常驻卡片（personal 个人助理速度闸门版）
-│   ├── SKILL.generic.md             # ≤ 15 行常驻卡片（通用中立宿主版）
-│   └── ADMIN.md                     # 0 常驻按需运维手册（换模型/接厂商/开关署名）
-├── antigravity/
-│   ├── skills/oi/{SKILL.md,ADMIN.md}# Antigravity 并行产出工作台定制版 Skill 与手册
-│   └── agents/oi/agent.md           # 可选安装的 Antigravity 后台派单子智能体定义
+├── hosts/                           # 对称的宿主开箱适配包
+│   ├── grok-bot/                    # Personal Agent 速度闸门版 Skill + workflows 实机指南
+│   ├── antigravity/                 # 并行工作台版 Skill + 后台派单子智能体 agent.md
+│   ├── claude-code/                 # Claude Code / Codex / Cursor 指南 + 可选 CLAUDE.md 片段
+│   └── generic/                     # 通用中立宿主版 Skill（适配 OpenClaw 及其他 Agent）
 ├── prompts/
-│   ├── main-bot-deploy.md           # 发给任意 Agent 的现成零门槛部署 Prompt
-│   └── sub-bot-instruction.md       # 极简 2 行子 Bot / 管家 Bot 指令模板
+│   └── main-bot-deploy.md           # 发给任意 Agent 的现成零门槛部署 Prompt
 ├── scripts/
 │   ├── install.sh                   # 直接读取 bin/oi 预设的唯一真相源安装脚本
 │   └── build-bundle.sh              # 一键打包生成单文件 dist/deploy-oi.sh

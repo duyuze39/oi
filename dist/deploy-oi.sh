@@ -3,7 +3,7 @@ set -euo pipefail
 
 # ==============================================================================
 # Oi (Outsourcing Intelligence，外包智能) 全自包含单文件部署包
-# 支持 18 种全球及中文区主流厂商预设、3 种宿主风格与可选 Antigravity 子智能体挂载
+# 支持 18 种全球及中文区主流厂商预设、4 类宿主开箱适配与可选 Antigravity 子智能体挂载
 # 由 scripts/build-bundle.sh 自动生成，请勿直接手工修改生成产物。
 # ==============================================================================
 
@@ -15,9 +15,10 @@ trap cleanup EXIT
 
 mkdir -p \
   "$TMP_BUNDLE_DIR/bin" \
-  "$TMP_BUNDLE_DIR/skills/oi" \
-  "$TMP_BUNDLE_DIR/antigravity/skills/oi" \
-  "$TMP_BUNDLE_DIR/antigravity/agents/oi" \
+  "$TMP_BUNDLE_DIR/hosts/grok-bot/skills/oi" \
+  "$TMP_BUNDLE_DIR/hosts/antigravity/skills/oi" \
+  "$TMP_BUNDLE_DIR/hosts/antigravity/agents/oi" \
+  "$TMP_BUNDLE_DIR/hosts/generic/skills/oi" \
   "$TMP_BUNDLE_DIR/scripts"
 
 cat <<'__OI_BIN_EOF_2026__' > "$TMP_BUNDLE_DIR/bin/oi"
@@ -1936,7 +1937,7 @@ if __name__ == "__main__":
     sys.exit(main())
 __OI_BIN_EOF_2026__
 
-cat <<'__OI_SKILL_PERSONAL_EOF_2026__' > "$TMP_BUNDLE_DIR/skills/oi/SKILL.md"
+cat <<'__OI_SKILL_GROK_EOF_2026__' > "$TMP_BUNDLE_DIR/hosts/grok-bot/skills/oi/SKILL.md"
 ---
 name: oi
 description: Outsourcing Intelligence（外包智能，简称 Oi）：将非紧急且耗额度的执行与长内容生产外包给本地多厂商无头引擎 oi，节省主控 Agent 额度。
@@ -1951,26 +1952,9 @@ description: Outsourcing Intelligence（外包智能，简称 Oi）：将非紧�
 3. **交付署名**：当 `oi --show-config` 中 `ATTRIBUTION` 为 `on` 时，按回执 `PROVIDER / MODEL` 动态注明（功能活：`Oi 执行引擎：<PROVIDER> / <MODEL>`；交付活：`由主控 Agent 定结构与终审定调，Oi（<PROVIDER> / <MODEL>）完成内容生产`）；若为 `off` 则静默交付。
 4. **止损安全**：退出码 `11`（限流）/`10`（鉴权）严禁重试立刻汇报；`13` 最多 `--resume` 一次；严禁读取或泄露 `~/.config/oi/`。
 5. **低频运维**：仅当用户要求**换模型、换厂商（DeepSeek/OpenRouter/Codex/Gemini/GLM/Kimi/MiniMax 等）、开关署名或改分工档位**时，再读同目录 `ADMIN.md`。
-__OI_SKILL_PERSONAL_EOF_2026__
+__OI_SKILL_GROK_EOF_2026__
 
-cat <<'__OI_SKILL_GENERIC_EOF_2026__' > "$TMP_BUNDLE_DIR/skills/oi/SKILL.generic.md"
----
-name: oi
-description: Outsourcing Intelligence（外包智能，简称 Oi）：将可独立并行的重体量总结、清洗、模块编码与长内容生产委派给本地多厂商无头引擎 oi，节省主控 Agent 额度。
----
-
-本技能调用 **Oi（Outsourcing Intelligence，外包智能）** 命令行引擎 `oi`，专责承接可独立外包的第三方模型执行任务：
-
-1. **不路由闸门（直接处理）**：几句话能答完、极小局部修改（路由反而拖慢节奏），或强依赖当前会话上下文/浏览器登录态/核心架构判断的任务，主控 Agent 直接办，绝不路由。
-2. **路由分工**（若回执 `TIER` 非 `standard`，按 `oi --show-config` 的 `POLICY` 放权）：
-   - **功能/生产活**（总结/翻译/数据清洗/建表/独立脚本与模块/单测）：需求写进 `task.md`，跑 `oi --dir <目录> --task-file <目录>/task.md`（纯读加 `--mode readonly`），看 `CHANGED_FILES` 与 `SUMMARY` 即交付，不重读全文。
-   - **高审美/核心交付活**（调研/方案/高审美 HTML/UI 或长文）：主控 Agent 先定完整结构与审美基调写进 `task.md` -> `oi` 铺内容产初版 -> 主控 Agent 严审逻辑与审美并亲自精修定调；不 OK 用 `--resume <SESSION_ID>` 给 2～3 条具体批注打回，**最多 2 次**，再不行由主控接管。
-3. **交付署名**：当 `oi --show-config` 中 `ATTRIBUTION` 为 `on` 时，按回执 `PROVIDER / MODEL` 动态注明（功能活：`Oi 执行引擎：<PROVIDER> / <MODEL>`；交付活：`由主控 Agent 定结构与终审定调，Oi（<PROVIDER> / <MODEL>）完成内容生产`）；若为 `off` 则静默交付。
-4. **止损安全**：退出码 `11`（限流）/`10`（鉴权）严禁重试立刻汇报；`13` 最多 `--resume` 一次；严禁读取或泄露 `~/.config/oi/`。
-5. **低频运维**：仅当用户要求**换模型、换厂商（DeepSeek/OpenRouter/Codex/Gemini/GLM/Kimi/MiniMax 等）、开关署名或改分工档位**时，再读同目录 `ADMIN.md`。
-__OI_SKILL_GENERIC_EOF_2026__
-
-cat <<'__OI_ADMIN_PERSONAL_EOF_2026__' > "$TMP_BUNDLE_DIR/skills/oi/ADMIN.md"
+cat <<'__OI_ADMIN_GROK_EOF_2026__' > "$TMP_BUNDLE_DIR/hosts/grok-bot/skills/oi/ADMIN.md"
 # Oi（Outsourcing Intelligence）运维与多厂商切换手册（仅按需读取）
 
 **Oi** 是 **Outsourcing Intelligence（外包智能）** 的简称，代表把适合独立执行的分析、清洗、编码与长内容生产外包给第三方大模型无头执行，从而替主控 Agent 省出额度。平时不要加载本文件；仅当用户提出**查看可用厂商、更换/升级模型、接入其他厂商 API Key、切换默认后端、开关交付署名或调整任务分工档位**时查阅。
@@ -2089,9 +2073,9 @@ oi --set-model <新模型ID> [--tier <fast|standard|flagship>]
 ## 5. 安全红线
 
 任何情况下禁止读取、打印、转储 `~/.config/oi/config.json` 或 `~/.config/oi/env`；完成后用 `oi --show-config` 复核并向用户汇报。
-__OI_ADMIN_PERSONAL_EOF_2026__
+__OI_ADMIN_GROK_EOF_2026__
 
-cat <<'__OI_SKILL_WORKBENCH_EOF_2026__' > "$TMP_BUNDLE_DIR/antigravity/skills/oi/SKILL.md"
+cat <<'__OI_SKILL_AGY_EOF_2026__' > "$TMP_BUNDLE_DIR/hosts/antigravity/skills/oi/SKILL.md"
 ---
 name: oi
 description: Outsourcing Intelligence（外包智能，简称 Oi）：将不显著拖慢时效的执行与长内容生产委派给本机 oi 自定义子智能体或 ~/.local/bin/oi 引擎，节省主对话额度。
@@ -2106,9 +2090,9 @@ description: Outsourcing Intelligence（外包智能，简称 Oi）：将不显�
 3. **交付署名**：当 `oi --show-config` 中 `ATTRIBUTION` 为 `on` 时，按回执 `PROVIDER / MODEL` 动态注明（功能活：`Oi 执行引擎：<PROVIDER> / <MODEL>`；交付活：`由 Antigravity 定结构与终审定调，Oi（<PROVIDER> / <MODEL>）完成内容生产`）；若为 `off` 则静默交付。
 4. **止损安全**：退出码 `11`（限流）/`10`（鉴权）严禁重试立刻汇报；`13` 最多 `--resume` 一次；严禁读取或泄露 `~/.config/oi/`。
 5. **低频运维**：仅当用户要求换模型、换厂商（DeepSeek/OpenRouter/Codex/Gemini/GLM/Kimi/MiniMax 等）、开关署名或改分工档位时，再读同目录 `ADMIN.md`。
-__OI_SKILL_WORKBENCH_EOF_2026__
+__OI_SKILL_AGY_EOF_2026__
 
-cat <<'__OI_ADMIN_WORKBENCH_EOF_2026__' > "$TMP_BUNDLE_DIR/antigravity/skills/oi/ADMIN.md"
+cat <<'__OI_ADMIN_AGY_EOF_2026__' > "$TMP_BUNDLE_DIR/hosts/antigravity/skills/oi/ADMIN.md"
 # Oi（Outsourcing Intelligence）运维与多厂商切换手册（仅按需读取）
 
 **Oi** 是 **Outsourcing Intelligence（外包智能）** 的简称，代表在 Antigravity 产出型工作台中，把可独立并行的重体量总结、数据处理、模块编码与初稿生产委派给第三方大模型无头执行，从而替 Antigravity 主代理省出额度并实现多路并行。平时不要加载本文件；仅当用户提出**查看可用厂商、更换/升级旗舰模型、替换其他厂商 API Key、开关交付署名或调整任务分工档位**时查阅。
@@ -2216,9 +2200,9 @@ oi --set-model <新模型ID> [--tier <fast|standard|flagship>]
 ## 5. 安全红线
 
 任何情况下禁止读取、打印、转储 `~/.config/oi/config.json` 或 `~/.config/oi/env`；完成后用 `oi --show-config` 复核并向用户汇报。
-__OI_ADMIN_WORKBENCH_EOF_2026__
+__OI_ADMIN_AGY_EOF_2026__
 
-cat <<'__OI_AGY_AGENT_EOF_2026__' > "$TMP_BUNDLE_DIR/antigravity/agents/oi/agent.md"
+cat <<'__OI_AGY_AGENT_EOF_2026__' > "$TMP_BUNDLE_DIR/hosts/antigravity/agents/oi/agent.md"
 ---
 name: oi
 description: Outsourcing Intelligence（外包智能，简称 Oi）：将可并行外包且不显著拖慢时效的资料总结、数据清洗、脚本模块开发与文档初稿委派给本机 oi 引擎后台异步执行，节省主对话额度。
@@ -2246,6 +2230,144 @@ skills:
 4. 执行完成后，只向主智能体返回精简回执：状态、`PROVIDER / MODEL`、`SESSION_ID`、`CHANGED_FILES` 和 `SUMMARY`，不粘贴长文档全文。
 __OI_AGY_AGENT_EOF_2026__
 
+cat <<'__OI_SKILL_GENERIC_EOF_2026__' > "$TMP_BUNDLE_DIR/hosts/generic/skills/oi/SKILL.md"
+---
+name: oi
+description: Outsourcing Intelligence（外包智能，简称 Oi）：将可独立并行的重体量总结、清洗、模块编码与长内容生产委派给本地多厂商无头引擎 oi，节省主控 Agent 额度。
+---
+
+本技能调用 **Oi（Outsourcing Intelligence，外包智能）** 命令行引擎 `oi`，专责承接可独立外包的第三方模型执行任务：
+
+1. **不路由闸门（直接处理）**：几句话能答完、极小局部修改（路由反而拖慢节奏），或强依赖当前会话上下文/浏览器登录态/核心架构判断的任务，主控 Agent 直接办，绝不路由。
+2. **路由分工**（若回执 `TIER` 非 `standard`，按 `oi --show-config` 的 `POLICY` 放权）：
+   - **功能/生产活**（总结/翻译/数据清洗/建表/独立脚本与模块/单测）：需求写进 `task.md`，跑 `oi --dir <目录> --task-file <目录>/task.md`（纯读加 `--mode readonly`），看 `CHANGED_FILES` 与 `SUMMARY` 即交付，不重读全文。
+   - **高审美/核心交付活**（调研/方案/高审美 HTML/UI 或长文）：主控 Agent 先定完整结构与审美基调写进 `task.md` -> `oi` 铺内容产初版 -> 主控 Agent 严审逻辑与审美并亲自精修定调；不 OK 用 `--resume <SESSION_ID>` 给 2～3 条具体批注打回，**最多 2 次**，再不行由主控接管。
+3. **交付署名**：当 `oi --show-config` 中 `ATTRIBUTION` 为 `on` 时，按回执 `PROVIDER / MODEL` 动态注明（功能活：`Oi 执行引擎：<PROVIDER> / <MODEL>`；交付活：`由主控 Agent 定结构与终审定调，Oi（<PROVIDER> / <MODEL>）完成内容生产`）；若为 `off` 则静默交付。
+4. **止损安全**：退出码 `11`（限流）/`10`（鉴权）严禁重试立刻汇报；`13` 最多 `--resume` 一次；严禁读取或泄露 `~/.config/oi/`。
+5. **低频运维**：仅当用户要求**换模型、换厂商（DeepSeek/OpenRouter/Codex/Gemini/GLM/Kimi/MiniMax 等）、开关署名或改分工档位**时，再读同目录 `ADMIN.md`。
+__OI_SKILL_GENERIC_EOF_2026__
+
+cat <<'__OI_ADMIN_GENERIC_EOF_2026__' > "$TMP_BUNDLE_DIR/hosts/generic/skills/oi/ADMIN.md"
+# Oi（Outsourcing Intelligence）运维与多厂商切换手册（仅按需读取）
+
+**Oi** 是 **Outsourcing Intelligence（外包智能）** 的简称，代表把适合独立执行的分析、清洗、编码与长内容生产外包给第三方大模型无头执行，从而替主控 Agent 省出额度。平时不要加载本文件；仅当用户提出**查看可用厂商、更换/升级模型、接入其他厂商 API Key、切换默认后端、开关交付署名或调整任务分工档位**时查阅。
+
+## 1. 查看当前配置与内置厂商预设（严禁打印 Key）
+
+```bash
+oi --show-config
+oi --list-presets
+```
+
+## 2. 一句话升级 / 更换当前厂商的新旗舰模型
+
+默认会先在临时目录跑一次只读连通性探针，**探测通过才原子写回配置；探测失败则完整保留旧模型不破坏现状**：
+
+```bash
+oi --set-model <新模型ID> [--tier <fast|standard|flagship>]
+```
+
+（若确需离线写入，附加 `--no-verify`。）
+
+## 3. 新增并切换到全球及中文区主流厂商
+
+支持多套 Profile 并存，新增或切换后旧 Profile 仍会保留，随时可切回。
+
+- **DeepSeek（官方 Anthropic 兼容端点）**：
+  ```bash
+  oi --configure-profile deepseek --preset deepseek \
+    --api-key "<DEEPSEEK_API_KEY>" [--model "deepseek-reasoner"] \
+    --tier <standard|flagship> --set-default
+  ```
+
+- **OpenRouter（Anthropic 兼容层，覆盖 300+ 模型）**：
+  ```bash
+  oi --configure-profile openrouter --preset openrouter \
+    --api-key "<OPENROUTER_API_KEY>" --model "<如 anthropic/claude-sonnet-4>" \
+    --tier flagship --set-default
+  ```
+
+- **OpenAI Codex CLI（官方无头 `codex exec`）**：
+  ```bash
+  oi --configure-profile openai --preset openai-codex \
+    --api-key "<OPENAI_API_KEY>" [--model "<如 gpt-5-codex>"] \
+    --tier flagship --set-default --auto-install-runner
+  ```
+
+- **Google Gemini CLI（自动管理 `GEMINI_API_KEY`）**：
+  ```bash
+  oi --configure-profile google --preset google-gemini \
+    --api-key "<GEMINI_API_KEY>" --model "<如 gemini-2.5-pro>" \
+    --tier flagship --set-default --auto-install-runner
+  ```
+
+- **Google Antigravity CLI（`agy`）**：
+  ```bash
+  oi --configure-profile google-agy --preset google-agy \
+    --api-key "<GEMINI_API_KEY>" [--model "<模型ID>"] \
+    --tier flagship --set-default --auto-install-runner
+  ```
+
+- **Anthropic 官方 API（直连官方 `api.anthropic.com`）**：
+  ```bash
+  oi --configure-profile anthropic --preset anthropic \
+    --api-key "<ANTHROPIC_API_KEY>" [--model "<模型ID>"] \
+    --tier flagship --set-default
+  ```
+
+- **中文区主流 Coding Plan（智谱 GLM / Kimi / MiniMax / 阿里百炼 Qwen / 火山方舟 / 阶跃星辰）**：
+  ```bash
+  # 智谱 GLM（国内 glm-cn / 国际 glm-global）
+  oi --configure-profile glm --preset glm-cn --api-key "<GLM_API_KEY>" --set-default
+
+  # 月之暗面 Kimi（国内 kimi-cn / 国际 kimi-global）
+  oi --configure-profile kimi --preset kimi-cn --api-key "<MOONSHOT_API_KEY>" --set-default
+
+  # MiniMax（国内 minimax-cn / 国际 minimax-global）
+  oi --configure-profile minimax --preset minimax-cn --api-key "<MINIMAX_API_KEY>" --set-default
+
+  # 阿里云百炼 Qwen Coding Plan（国内 qwen-cn / 国际 qwen-global）
+  oi --configure-profile qwen --preset qwen-cn --api-key "<DASHSCOPE_API_KEY>" --set-default
+
+  # 火山引擎方舟 Coding Plan
+  oi --configure-profile ark --preset volcengine-ark --api-key "<ARK_API_KEY>" --set-default
+
+  # 阶跃星辰 Step Plan（国内 stepfun-cn / 国际 stepfun-global）
+  oi --configure-profile stepfun --preset stepfun-cn --api-key "<STEP_API_KEY>" --set-default
+  ```
+
+- **任意其他 Anthropic 兼容中转 / 网关（LiteLLM / Claude Code Router / OneAPI）**：
+  ```bash
+  oi --configure-profile <名称> --preset anthropic-compat \
+    --base-url "<BASE_URL>" --api-key "<API_KEY>" --model "<模型ID>" \
+    --tier <fast|standard|flagship> --set-default
+  ```
+
+## 4. 切换已有厂商、动态调整分工档位与署名开关
+
+- **切换默认厂商**（或仅单次临时指定加 `--profile <名称>`）：
+  ```bash
+  oi --use-profile <Profile名称>
+  ```
+- **调整分工档位与补充边界**：
+  ```bash
+  oi --set-tier <fast|standard|flagship> [--policy-note "<补充规则>"]
+  ```
+- **开启或关闭交付署名**：
+  ```bash
+  oi --set-attribution <on|off>
+  ```
+
+三档分工边界约定（均以**不显著拖慢时效**为前提）：
+- `fast`：仅承接摘要翻译、数据清洗、格式转换、小脚本等纯功能体力活，不承接方案与高审美交付。
+- `standard`（通用推荐默认）：中小功能活全外包免重读；调研与高审美交付由主控 Agent 定完整结构与基调 -> Oi 铺内容产初版 -> 主控 Agent 严审并最多打回 2 次后精修定调。
+- `flagship`：接入强推理旗舰后，除宿主机专属交互与核心总控外，可把调研框架、方案设计乃至高审美初稿结构也放权给外部旗舰主导，主控 Agent 做轻量终审与品味定调。
+
+## 5. 安全红线
+
+任何情况下禁止读取、打印、转储 `~/.config/oi/config.json` 或 `~/.config/oi/env`；完成后用 `oi --show-config` 复核并向用户汇报。
+__OI_ADMIN_GENERIC_EOF_2026__
+
 cat <<'__OI_INSTALL_EOF_2026__' > "$TMP_BUNDLE_DIR/scripts/install.sh"
 #!/usr/bin/env bash
 set -euo pipefail
@@ -2253,7 +2375,7 @@ set -euo pipefail
 # Oi (Outsourcing Intelligence，外包智能) 多厂商、多宿主一键安装脚本
 # 从 bin/oi 单一真相源动态读取内置预设，支持：
 #   - 18 种全球及中文区主流厂商预设（--preset）
-#   - 3 种宿主环境技能风格（--host personal|workbench|generic）
+#   - 4 类宿主开箱适配（--host grok-bot|antigravity|claude-code|generic，兼容 personal|workbench）
 #   - 3 档放权策略（--tier）与交付署名开关（--attribution on|off）
 #   - 100% 向后兼容旧版 --region / --skip-claude-install 等参数
 
@@ -2296,11 +2418,12 @@ usage() {
   --model <MODEL>             显式指定默认模型 ID（覆盖预设模型）
   --tier <fast|standard|flagship>
                               覆盖默认任务分工档位
-  --host <personal|workbench|generic>
+  --host <grok-bot|antigravity|claude-code|generic|personal|workbench>
                               安装适配宿主的 SKILL.md 风格（默认 personal）：
-                                personal  -> ~/.grok/skills/oi（速度红线优先）
-                                workbench -> ~/.gemini/config/skills/oi（并行生产工作台）
-                                generic   -> ~/.agents/skills/oi（通用 Agent）
+                                grok-bot / personal     -> ~/.grok/skills/oi（若存在 ~/agent-data/workflows 则自动同步）
+                                antigravity / workbench -> ~/.gemini/config/skills/oi（antigravity 默认附带安装 agent.md）
+                                claude-code             -> ~/.claude/skills/oi（通用中立版）
+                                generic                 -> ~/.agents/skills/oi（通用中立版）
   --skill-dir <DIR>           额外安装 SKILL.md 与 ADMIN.md 到指定目录
   --attribution <on|off>      设置默认交付署名开关（默认新配置为 on）
   --install-antigravity-agent 同时安装 Antigravity 后台子智能体定义 (~/.gemini/config/agents/oi/agent.md)
@@ -2397,9 +2520,9 @@ while [[ $# -gt 0 ]]; do
 done
 
 case "$HOST_TYPE" in
-  personal|workbench|generic) ;;
+  grok-bot|personal|antigravity|workbench|claude-code|generic) ;;
   *)
-    echo "错误: --host 仅支持 personal、workbench 或 generic，当前为: $HOST_TYPE" >&2
+    echo "错误: --host 仅支持 grok-bot、antigravity、claude-code、generic（及兼容别名 personal、workbench），当前为: $HOST_TYPE" >&2
     exit 2
     ;;
 esac
@@ -2435,21 +2558,23 @@ if ! command -v python3 >/dev/null 2>&1; then
 fi
 
 SRC_OI="$ROOT_DIR/bin/oi"
-SRC_SKILL_PERSONAL="$ROOT_DIR/skills/oi/SKILL.md"
-SRC_SKILL_GENERIC="$ROOT_DIR/skills/oi/SKILL.generic.md"
-SRC_ADMIN_PERSONAL="$ROOT_DIR/skills/oi/ADMIN.md"
-SRC_SKILL_WORKBENCH="$ROOT_DIR/antigravity/skills/oi/SKILL.md"
-SRC_ADMIN_WORKBENCH="$ROOT_DIR/antigravity/skills/oi/ADMIN.md"
-SRC_AGY_AGENT="$ROOT_DIR/antigravity/agents/oi/agent.md"
+SRC_SKILL_GROK="$ROOT_DIR/hosts/grok-bot/skills/oi/SKILL.md"
+SRC_ADMIN_GROK="$ROOT_DIR/hosts/grok-bot/skills/oi/ADMIN.md"
+SRC_SKILL_AGY="$ROOT_DIR/hosts/antigravity/skills/oi/SKILL.md"
+SRC_ADMIN_AGY="$ROOT_DIR/hosts/antigravity/skills/oi/ADMIN.md"
+SRC_AGY_AGENT="$ROOT_DIR/hosts/antigravity/agents/oi/agent.md"
+SRC_SKILL_GENERIC="$ROOT_DIR/hosts/generic/skills/oi/SKILL.md"
+SRC_ADMIN_GENERIC="$ROOT_DIR/hosts/generic/skills/oi/ADMIN.md"
 
 for req_file in \
   "$SRC_OI" \
-  "$SRC_SKILL_PERSONAL" \
+  "$SRC_SKILL_GROK" \
+  "$SRC_ADMIN_GROK" \
+  "$SRC_SKILL_AGY" \
+  "$SRC_ADMIN_AGY" \
+  "$SRC_AGY_AGENT" \
   "$SRC_SKILL_GENERIC" \
-  "$SRC_ADMIN_PERSONAL" \
-  "$SRC_SKILL_WORKBENCH" \
-  "$SRC_ADMIN_WORKBENCH" \
-  "$SRC_AGY_AGENT"; do
+  "$SRC_ADMIN_GENERIC"; do
   if [[ ! -f "$req_file" ]]; then
     echo "错误: 找不到源文件: $req_file" >&2
     exit 1
@@ -2799,19 +2924,27 @@ done
 
 echo "[5/6] 按宿主风格 ($HOST_TYPE) 安装极薄 Skill 与按需运维手册..."
 case "$HOST_TYPE" in
-  personal)
-    CHOSEN_SKILL_SRC="$SRC_SKILL_PERSONAL"
-    CHOSEN_ADMIN_SRC="$SRC_ADMIN_PERSONAL"
+  grok-bot|personal)
+    CHOSEN_SKILL_SRC="$SRC_SKILL_GROK"
+    CHOSEN_ADMIN_SRC="$SRC_ADMIN_GROK"
     PRIMARY_SKILL_DIR="$HOME/.grok/skills/oi"
     ;;
-  workbench)
-    CHOSEN_SKILL_SRC="$SRC_SKILL_WORKBENCH"
-    CHOSEN_ADMIN_SRC="$SRC_ADMIN_WORKBENCH"
+  antigravity|workbench)
+    CHOSEN_SKILL_SRC="$SRC_SKILL_AGY"
+    CHOSEN_ADMIN_SRC="$SRC_ADMIN_AGY"
     PRIMARY_SKILL_DIR="$HOME/.gemini/config/skills/oi"
+    if [[ "$HOST_TYPE" == "antigravity" ]]; then
+      INSTALL_AGY_AGENT=1
+    fi
+    ;;
+  claude-code)
+    CHOSEN_SKILL_SRC="$SRC_SKILL_GENERIC"
+    CHOSEN_ADMIN_SRC="$SRC_ADMIN_GENERIC"
+    PRIMARY_SKILL_DIR="$HOME/.claude/skills/oi"
     ;;
   generic)
     CHOSEN_SKILL_SRC="$SRC_SKILL_GENERIC"
-    CHOSEN_ADMIN_SRC="$SRC_ADMIN_PERSONAL"
+    CHOSEN_ADMIN_SRC="$SRC_ADMIN_GENERIC"
     PRIMARY_SKILL_DIR="$HOME/.agents/skills/oi"
     ;;
 esac
@@ -2820,6 +2953,35 @@ mkdir -p "$PRIMARY_SKILL_DIR"
 cp "$CHOSEN_SKILL_SRC" "$PRIMARY_SKILL_DIR/SKILL.md"
 cp "$CHOSEN_ADMIN_SRC" "$PRIMARY_SKILL_DIR/ADMIN.md"
 chmod 644 "$PRIMARY_SKILL_DIR/SKILL.md" "$PRIMARY_SKILL_DIR/ADMIN.md"
+
+GROK_WORKFLOW_PATH=""
+GROK_WORKFLOW_HINT=0
+if [[ ("$HOST_TYPE" == "grok-bot" || "$HOST_TYPE" == "personal") && -d "$HOME/agent-data/workflows" ]]; then
+  WF_OI="$HOME/agent-data/workflows/oi"
+  if [[ -L "$WF_OI" ]]; then
+    RESOLVED_WF="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$WF_OI")"
+    RESOLVED_PRIMARY="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$PRIMARY_SKILL_DIR")"
+    if [[ "$RESOLVED_WF" == "$RESOLVED_PRIMARY" ]]; then
+      GROK_WORKFLOW_PATH="$WF_OI (symlink -> $PRIMARY_SKILL_DIR)"
+      GROK_WORKFLOW_HINT=1
+    else
+      python3 -c 'import sys; from pathlib import Path; Path(sys.argv[1]).unlink()' "$WF_OI"
+      mkdir -p "$WF_OI"
+      cp "$CHOSEN_SKILL_SRC" "$WF_OI/SKILL.md"
+      cp "$CHOSEN_ADMIN_SRC" "$WF_OI/ADMIN.md"
+      chmod 644 "$WF_OI/SKILL.md" "$WF_OI/ADMIN.md"
+      GROK_WORKFLOW_PATH="$WF_OI"
+      GROK_WORKFLOW_HINT=1
+    fi
+  else
+    mkdir -p "$WF_OI"
+    cp "$CHOSEN_SKILL_SRC" "$WF_OI/SKILL.md"
+    cp "$CHOSEN_ADMIN_SRC" "$WF_OI/ADMIN.md"
+    chmod 644 "$WF_OI/SKILL.md" "$WF_OI/ADMIN.md"
+    GROK_WORKFLOW_PATH="$WF_OI"
+    GROK_WORKFLOW_HINT=1
+  fi
+fi
 
 AGENTS_LINK_PATH=""
 if [[ "$HOST_TYPE" != "generic" && -d "$HOME/.agents/skills" ]]; then
@@ -2863,6 +3025,12 @@ echo "  多厂商配置文件:   $CFG_FILE"
 echo "  默认 Profile:     $ACTIVE_PROFILE (runner=$TARGET_RUNNER)"
 echo "  主 Skill ($HOST_TYPE): $PRIMARY_SKILL_DIR/SKILL.md"
 echo "  按需运维手册:     $PRIMARY_SKILL_DIR/ADMIN.md"
+if [[ -n "$GROK_WORKFLOW_PATH" ]]; then
+  echo "  Grok Workflows 目录: $GROK_WORKFLOW_PATH"
+fi
+if [[ "$GROK_WORKFLOW_HINT" -eq 1 ]]; then
+  echo "  [提示] 部署后请在 Grok Bot 客户端技能列表确认是否出现 oi；若未出现，请通过客户端技能保存流程入库。"
+fi
 if [[ -n "$AGENTS_LINK_PATH" ]]; then
   echo "  Agents 兼容软链:  $AGENTS_LINK_PATH"
 fi

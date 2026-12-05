@@ -1,41 +1,44 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# 将 bin/oi、多宿主 skills/antigravity 模板与 scripts/install.sh
+# 将 bin/oi、hosts/ 各宿主模板与 scripts/install.sh
 # 打包成单文件可移植部署脚本 dist/deploy-oi.sh（无双份维护分叉）
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 OI_SRC="$ROOT_DIR/bin/oi"
-SKILL_PERSONAL_SRC="$ROOT_DIR/skills/oi/SKILL.md"
-SKILL_GENERIC_SRC="$ROOT_DIR/skills/oi/SKILL.generic.md"
-ADMIN_PERSONAL_SRC="$ROOT_DIR/skills/oi/ADMIN.md"
-SKILL_WORKBENCH_SRC="$ROOT_DIR/antigravity/skills/oi/SKILL.md"
-ADMIN_WORKBENCH_SRC="$ROOT_DIR/antigravity/skills/oi/ADMIN.md"
-AGY_AGENT_SRC="$ROOT_DIR/antigravity/agents/oi/agent.md"
+SKILL_GROK_SRC="$ROOT_DIR/hosts/grok-bot/skills/oi/SKILL.md"
+ADMIN_GROK_SRC="$ROOT_DIR/hosts/grok-bot/skills/oi/ADMIN.md"
+SKILL_AGY_SRC="$ROOT_DIR/hosts/antigravity/skills/oi/SKILL.md"
+ADMIN_AGY_SRC="$ROOT_DIR/hosts/antigravity/skills/oi/ADMIN.md"
+AGY_AGENT_SRC="$ROOT_DIR/hosts/antigravity/agents/oi/agent.md"
+SKILL_GENERIC_SRC="$ROOT_DIR/hosts/generic/skills/oi/SKILL.md"
+ADMIN_GENERIC_SRC="$ROOT_DIR/hosts/generic/skills/oi/ADMIN.md"
 INSTALL_SRC="$ROOT_DIR/scripts/install.sh"
 
 DIST_DIR="$ROOT_DIR/dist"
 OUT_FILE="$DIST_DIR/deploy-oi.sh"
 
 EOF_BIN="__OI_BIN_EOF_2026__"
-EOF_SKILL_PERSONAL="__OI_SKILL_PERSONAL_EOF_2026__"
-EOF_SKILL_GENERIC="__OI_SKILL_GENERIC_EOF_2026__"
-EOF_ADMIN_PERSONAL="__OI_ADMIN_PERSONAL_EOF_2026__"
-EOF_SKILL_WORKBENCH="__OI_SKILL_WORKBENCH_EOF_2026__"
-EOF_ADMIN_WORKBENCH="__OI_ADMIN_WORKBENCH_EOF_2026__"
+EOF_SKILL_GROK="__OI_SKILL_GROK_EOF_2026__"
+EOF_ADMIN_GROK="__OI_ADMIN_GROK_EOF_2026__"
+EOF_SKILL_AGY="__OI_SKILL_AGY_EOF_2026__"
+EOF_ADMIN_AGY="__OI_ADMIN_AGY_EOF_2026__"
 EOF_AGY_AGENT="__OI_AGY_AGENT_EOF_2026__"
+EOF_SKILL_GENERIC="__OI_SKILL_GENERIC_EOF_2026__"
+EOF_ADMIN_GENERIC="__OI_ADMIN_GENERIC_EOF_2026__"
 EOF_INSTALL="__OI_INSTALL_EOF_2026__"
 
 FILES_AND_MARKERS=(
   "$OI_SRC:$EOF_BIN:bin/oi"
-  "$SKILL_PERSONAL_SRC:$EOF_SKILL_PERSONAL:skills/oi/SKILL.md"
-  "$SKILL_GENERIC_SRC:$EOF_SKILL_GENERIC:skills/oi/SKILL.generic.md"
-  "$ADMIN_PERSONAL_SRC:$EOF_ADMIN_PERSONAL:skills/oi/ADMIN.md"
-  "$SKILL_WORKBENCH_SRC:$EOF_SKILL_WORKBENCH:antigravity/skills/oi/SKILL.md"
-  "$ADMIN_WORKBENCH_SRC:$EOF_ADMIN_WORKBENCH:antigravity/skills/oi/ADMIN.md"
-  "$AGY_AGENT_SRC:$EOF_AGY_AGENT:antigravity/agents/oi/agent.md"
+  "$SKILL_GROK_SRC:$EOF_SKILL_GROK:hosts/grok-bot/skills/oi/SKILL.md"
+  "$ADMIN_GROK_SRC:$EOF_ADMIN_GROK:hosts/grok-bot/skills/oi/ADMIN.md"
+  "$SKILL_AGY_SRC:$EOF_SKILL_AGY:hosts/antigravity/skills/oi/SKILL.md"
+  "$ADMIN_AGY_SRC:$EOF_ADMIN_AGY:hosts/antigravity/skills/oi/ADMIN.md"
+  "$AGY_AGENT_SRC:$EOF_AGY_AGENT:hosts/antigravity/agents/oi/agent.md"
+  "$SKILL_GENERIC_SRC:$EOF_SKILL_GENERIC:hosts/generic/skills/oi/SKILL.md"
+  "$ADMIN_GENERIC_SRC:$EOF_ADMIN_GENERIC:hosts/generic/skills/oi/ADMIN.md"
   "$INSTALL_SRC:$EOF_INSTALL:scripts/install.sh"
 )
 
@@ -62,7 +65,7 @@ set -euo pipefail
 
 # ==============================================================================
 # Oi (Outsourcing Intelligence，外包智能) 全自包含单文件部署包
-# 支持 18 种全球及中文区主流厂商预设、3 种宿主风格与可选 Antigravity 子智能体挂载
+# 支持 18 种全球及中文区主流厂商预设、4 类宿主开箱适配与可选 Antigravity 子智能体挂载
 # 由 scripts/build-bundle.sh 自动生成，请勿直接手工修改生成产物。
 # ==============================================================================
 
@@ -74,9 +77,10 @@ trap cleanup EXIT
 
 mkdir -p \
   "$TMP_BUNDLE_DIR/bin" \
-  "$TMP_BUNDLE_DIR/skills/oi" \
-  "$TMP_BUNDLE_DIR/antigravity/skills/oi" \
-  "$TMP_BUNDLE_DIR/antigravity/agents/oi" \
+  "$TMP_BUNDLE_DIR/hosts/grok-bot/skills/oi" \
+  "$TMP_BUNDLE_DIR/hosts/antigravity/skills/oi" \
+  "$TMP_BUNDLE_DIR/hosts/antigravity/agents/oi" \
+  "$TMP_BUNDLE_DIR/hosts/generic/skills/oi" \
   "$TMP_BUNDLE_DIR/scripts"
 
 HEADER

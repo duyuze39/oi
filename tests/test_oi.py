@@ -1184,6 +1184,116 @@ class OiTestCase(unittest.TestCase):
         self.assertEqual(gen_cfg["default_profile"], "openai")
         self.assertEqual(gen_cfg["profiles"]["openai"]["runner"], "codex")
 
+    def test_bundle_install_grok_bot_workflows_and_claude_code_host(self) -> None:
+        # 1. 新 Grok Bot 盒子（存在 ~/agent-data/workflows/）：真实目录落盘 SKILL.md / ADMIN.md
+        grok_new = self.tmp / "grok_new"
+        (grok_new / "agent-data" / "workflows").mkdir(parents=True)
+        proc_grok1 = subprocess.run(
+            [
+                "bash",
+                str(BUNDLE_PATH),
+                "--preset",
+                "deepseek",
+                "--host",
+                "grok-bot",
+                "--skip-runner-install",
+                "--skip-self-test",
+            ],
+            env={"HOME": str(grok_new), "PATH": "/usr/bin:/bin:/usr/local/bin"},
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+        self.assertEqual(proc_grok1.returncode, 0, proc_grok1.stdout + proc_grok1.stderr)
+        self.assertIn("Grok Workflows 目录", proc_grok1.stdout)
+        self.assertIn("客户端技能列表确认", proc_grok1.stdout)
+
+        ent_skill = grok_new / ".grok" / "skills" / "oi" / "SKILL.md"
+        wf_oi_dir = grok_new / "agent-data" / "workflows" / "oi"
+        wf_skill = wf_oi_dir / "SKILL.md"
+        wf_admin = wf_oi_dir / "ADMIN.md"
+        self.assertTrue(ent_skill.is_file() and wf_skill.is_file() and wf_admin.is_file())
+        self.assertFalse(wf_oi_dir.is_symlink())
+        self.assertLessEqual(len(ent_skill.read_text(encoding="utf-8").splitlines()), 20)
+        self.assertLessEqual(len(wf_skill.read_text(encoding="utf-8").splitlines()), 20)
+
+        # 2. 已有软链的 Grok Bot 盒子：重跑保持软链完好且不报错
+        grok_link = self.tmp / "grok_link"
+        (grok_link / ".grok" / "skills" / "oi").mkdir(parents=True)
+        (grok_link / "agent-data" / "workflows").mkdir(parents=True)
+        wf_link = grok_link / "agent-data" / "workflows" / "oi"
+        wf_link.symlink_to(grok_link / ".grok" / "skills" / "oi")
+
+        proc_grok2 = subprocess.run(
+            [
+                "bash",
+                str(BUNDLE_PATH),
+                "--preset",
+                "deepseek",
+                "--host",
+                "grok-bot",
+                "--skip-runner-install",
+                "--skip-self-test",
+            ],
+            env={"HOME": str(grok_link), "PATH": "/usr/bin:/bin:/usr/local/bin"},
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+        self.assertEqual(proc_grok2.returncode, 0, proc_grok2.stdout + proc_grok2.stderr)
+        self.assertTrue(wf_link.is_symlink())
+        self.assertTrue((wf_link / "SKILL.md").is_file())
+        self.assertTrue((wf_link / "ADMIN.md").is_file())
+
+        # 3. --host claude-code：通用版 SKILL.md 与 ADMIN.md 装至 ~/.claude/skills/oi/
+        cc_home = self.tmp / "claude_code_home"
+        cc_home.mkdir()
+        proc_cc = subprocess.run(
+            [
+                "bash",
+                str(BUNDLE_PATH),
+                "--preset",
+                "deepseek",
+                "--host",
+                "claude-code",
+                "--skip-runner-install",
+                "--skip-self-test",
+            ],
+            env={"HOME": str(cc_home), "PATH": "/usr/bin:/bin:/usr/local/bin"},
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+        self.assertEqual(proc_cc.returncode, 0, proc_cc.stdout + proc_cc.stderr)
+        cc_skill = cc_home / ".claude" / "skills" / "oi" / "SKILL.md"
+        cc_admin = cc_home / ".claude" / "skills" / "oi" / "ADMIN.md"
+        self.assertTrue(cc_skill.is_file() and cc_admin.is_file())
+        self.assertLessEqual(len(cc_skill.read_text(encoding="utf-8").splitlines()), 20)
+        self.assertIn("主控 Agent", cc_skill.read_text(encoding="utf-8"))
+
+        # 4. --host antigravity（不传 --install-antigravity-agent）：自动附装 agent.md
+        agy_home = self.tmp / "agy_home"
+        agy_home.mkdir()
+        proc_agy = subprocess.run(
+            [
+                "bash",
+                str(BUNDLE_PATH),
+                "--preset",
+                "deepseek",
+                "--host",
+                "antigravity",
+                "--skip-runner-install",
+                "--skip-self-test",
+            ],
+            env={"HOME": str(agy_home), "PATH": "/usr/bin:/bin:/usr/local/bin"},
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+        self.assertEqual(proc_agy.returncode, 0, proc_agy.stdout + proc_agy.stderr)
+        self.assertTrue((agy_home / ".gemini" / "config" / "skills" / "oi" / "SKILL.md").is_file())
+        self.assertTrue((agy_home / ".gemini" / "config" / "agents" / "oi" / "agent.md").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

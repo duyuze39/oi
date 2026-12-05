@@ -1,6 +1,6 @@
 # Oi — Outsourcing Intelligence
 
-> **Keep your smartest AI agent focused on thinking, taste, and judgment. Outsource the heavy token-burning grunt work to your idle APIs or Coding Plans through one zero-dependency CLI.**
+> **Save tokens on your primary AI subscription. Keep your smartest agent focused on architecture, taste, and user alignment — and outsource token-heavy grunt work through one zero-dependency CLI to low-cost APIs, monthly Coding Plans, or bonus API credits bundled with subscriptions like Google AI Pro.**
 
 English | [简体中文](README_CN.md)
 
@@ -8,7 +8,7 @@ English | [简体中文](README_CN.md)
 
 ## Zero-Friction Setup: Just Send This Repo to Your Agent
 
-You do not need to read shell scripts or configure environment variables by hand. Simply paste the prompt below to **Grok Bot, Antigravity, Claude Code, OpenClaw, Cursor**, or any Agent with terminal access. Your Agent will read [`AGENT_INSTALL.md`](AGENT_INSTALL.md), inspect your machine, and guide you through **4 short multiple-choice questions** to finish a tailored setup:
+You do not need to read shell scripts or configure environment variables by hand. Whether you use a **Personal Agent** like **Grok Bot**, a **coding / workbench agent** like **Antigravity, Claude Code, or Cursor**, or any other terminal-capable agent (such as **OpenClaw**), simply paste the prompt below. Your agent will read [`AGENT_INSTALL.md`](AGENT_INSTALL.md), inspect your environment silently, and guide you through **4 short multiple-choice questions** to finish a tailored setup:
 
 ```markdown
 Please read `AGENT_INSTALL.md` in this repository, inspect my environment silently, and walk me through the 4 short setup questions to install and verify Oi (Outsourcing Intelligence) according to my preferred host style, backend provider/model, delegation tier, and attribution preference: https://github.com/duyuze39/oi
@@ -18,8 +18,8 @@ Please read `AGENT_INSTALL.md` in this repository, inspect my environment silent
 
 ## Why Oi (Outsourcing Intelligence)?
 
-When we work with a frontier personal assistant or coding workbench (such as Grok, Claude, or Antigravity), two things drain quota fast and quietly:
-1. **High-token mechanical chores** — reading long logs, cleaning CSV/JSON datasets, translating files, writing repetitive unit tests, or scaffolding boilerplate HTML/scripts.
+When we work with a frontier Personal Agent or coding workbench (such as Grok, Claude, or Antigravity), two things drain your primary subscription tokens fast:
+1. **High-token mechanical chores** — reading long logs, cleaning CSV/JSON datasets, translating files, writing repetitive unit tests, or scaffolding boilerplate HTML/scripts. Yet most people already have cheap compute available — whether via low-cost APIs, monthly Coding Plans, or bonus API credits included with subscriptions like Google AI Pro.
 2. **Bloated skill prompts & multi-bot babysitting** — loading 200-line orchestration skills into every turn wastes context tokens before you even ask a question, while "agent chatrooms" often burn extra tokens negotiating control.
 
 **Oi takes the opposite path:**
@@ -55,11 +55,12 @@ Oi adapts **4 official headless CLI runners** (`claude`, `codex`, `gemini`, `agy
 
 ## Architecture & Key Design Choices
 
-### 1. Three Host Profiles (`--host`)
-Not every Agent should outsource aggressively:
-- **`personal` (`skills/oi/SKILL.md`)**: built for chat assistants (Grok Bot, OpenClaw). Enforces a strict **speed gate** — urgent questions, quick answers, and browser-login tasks stay with the host Agent.
-- **`workbench` (`antigravity/skills/oi/SKILL.md` + `antigravity/agents/oi/agent.md`)**: built for production IDEs like Antigravity where async subagents can run in parallel whenever offloading does not slow turnaround.
-- **`generic` (`skills/oi/SKILL.generic.md`)**: host-neutral version for Claude Code, Cursor, or any custom CLI agent.
+### 1. Host Integration Packs (`hosts/`)
+Different agents work at different tempos and scan different skill directories. Everything is organized symmetrically under `hosts/` and wired automatically via `--host`:
+- **`grok-bot`** ([`hosts/grok-bot/`](hosts/grok-bot/README.md)): built for Personal Agents like **Grok Bot**. Enforces a strict **speed gate** (urgent, quick-answer, and browser-login tasks stay with the host Agent) and automatically syncs into Grok Bot's real scan directory `~/agent-data/workflows/oi/` when present.
+- **`antigravity`** ([`hosts/antigravity/`](hosts/antigravity/README.md)): built for production IDEs like **Google Antigravity**, enabling parallel async outsourcing and automatically installing the background dispatcher subagent `~/.gemini/config/agents/oi/agent.md`.
+- **`claude-code`** ([`hosts/claude-code/`](hosts/claude-code/README.md)): built for **Claude Code, Codex CLI, and Cursor**, installing the host-neutral 14-line skill into `~/.claude/skills/oi/` with an optional 2-line `CLAUDE.md` snippet.
+- **`generic`** ([`hosts/generic/`](hosts/generic/README.md)): host-neutral setup for **OpenClaw** or any other terminal-capable Agent (`~/.agents/skills/oi/` or custom `--skill-dir`).
 
 ### 2. Three Dynamic Delegation Tiers (`--tier`)
 - **`fast`**: mechanical chores only (summaries, translation, data cleaning, small scripts).
@@ -99,12 +100,13 @@ Before open-sourcing, we benchmarked Oi end-to-end against real coding & craft w
 If you prefer installing manually without an Agent:
 
 ```bash
-# Clone & install (example: DeepSeek, personal host style)
+# Clone & install (example: Grok Bot with DeepSeek)
 git clone https://github.com/duyuze39/oi.git && cd oi
-bash scripts/install.sh --preset deepseek --host personal --api-key "<YOUR_API_KEY>"
+bash scripts/install.sh --preset deepseek --host grok-bot --api-key "<YOUR_API_KEY>"
 
 # Or run the standalone single-file installer directly
-bash dist/deploy-oi.sh --preset openrouter --model "anthropic/claude-sonnet-4" --api-key "<YOUR_API_KEY>"
+bash dist/deploy-oi.sh --preset openrouter --host claude-code --model "anthropic/claude-sonnet-4" --api-key "<YOUR_API_KEY>"
+bash dist/deploy-oi.sh --preset google-gemini --host antigravity --api-key "<YOUR_GEMINI_API_KEY>"
 ```
 
 Daily & management commands:
@@ -136,16 +138,13 @@ oi/
 ├── README_CN.md                     # Simplified Chinese documentation
 ├── LICENSE                          # MIT License
 ├── bin/oi                           # Single-file Python 3 stdlib execution engine
-├── skills/oi/
-│   ├── SKILL.md                     # ~14-line thin skill card (personal assistant speed-gate)
-│   ├── SKILL.generic.md             # ~14-line thin skill card (host-neutral agent)
-│   └── ADMIN.md                     # On-demand multi-provider & model management manual
-├── antigravity/
-│   ├── skills/oi/{SKILL.md,ADMIN.md}# Workbench-tuned parallel production skill & manual
-│   └── agents/oi/agent.md           # Optional Antigravity background dispatcher subagent
+├── hosts/                           # Symmetrical host integration packs
+│   ├── grok-bot/                    # Personal Agent speed-gate skill + workflows guide
+│   ├── antigravity/                 # Workbench parallel skill + background subagent agent.md
+│   ├── claude-code/                 # Claude Code / Codex / Cursor guide + CLAUDE.md snippet
+│   └── generic/                     # Host-neutral skill for OpenClaw & custom CLI agents
 ├── prompts/
-│   ├── main-bot-deploy.md           # Ready-to-send prompt templates for any AI agent
-│   └── sub-bot-instruction.md       # 2-line minimal custom instructions for worker/sub-bots
+│   └── main-bot-deploy.md           # Ready-to-send prompt templates for any AI agent
 ├── scripts/
 │   ├── install.sh                   # Single-source installer reading presets from bin/oi
 │   └── build-bundle.sh              # Bundles everything into dist/deploy-oi.sh

@@ -4,7 +4,7 @@ set -euo pipefail
 # Oi (Outsourcing Intelligence，外包智能) 多厂商、多宿主一键安装脚本
 # 从 bin/oi 单一真相源动态读取内置预设，支持：
 #   - 18 种全球及中文区主流厂商预设（--preset）
-#   - 3 种宿主环境技能风格（--host personal|workbench|generic）
+#   - 4 类宿主开箱适配（--host grok-bot|antigravity|claude-code|generic，兼容 personal|workbench）
 #   - 3 档放权策略（--tier）与交付署名开关（--attribution on|off）
 #   - 100% 向后兼容旧版 --region / --skip-claude-install 等参数
 
@@ -47,11 +47,12 @@ usage() {
   --model <MODEL>             显式指定默认模型 ID（覆盖预设模型）
   --tier <fast|standard|flagship>
                               覆盖默认任务分工档位
-  --host <personal|workbench|generic>
+  --host <grok-bot|antigravity|claude-code|generic|personal|workbench>
                               安装适配宿主的 SKILL.md 风格（默认 personal）：
-                                personal  -> ~/.grok/skills/oi（速度红线优先）
-                                workbench -> ~/.gemini/config/skills/oi（并行生产工作台）
-                                generic   -> ~/.agents/skills/oi（通用 Agent）
+                                grok-bot / personal     -> ~/.grok/skills/oi（若存在 ~/agent-data/workflows 则自动同步）
+                                antigravity / workbench -> ~/.gemini/config/skills/oi（antigravity 默认附带安装 agent.md）
+                                claude-code             -> ~/.claude/skills/oi（通用中立版）
+                                generic                 -> ~/.agents/skills/oi（通用中立版）
   --skill-dir <DIR>           额外安装 SKILL.md 与 ADMIN.md 到指定目录
   --attribution <on|off>      设置默认交付署名开关（默认新配置为 on）
   --install-antigravity-agent 同时安装 Antigravity 后台子智能体定义 (~/.gemini/config/agents/oi/agent.md)
@@ -148,9 +149,9 @@ while [[ $# -gt 0 ]]; do
 done
 
 case "$HOST_TYPE" in
-  personal|workbench|generic) ;;
+  grok-bot|personal|antigravity|workbench|claude-code|generic) ;;
   *)
-    echo "错误: --host 仅支持 personal、workbench 或 generic，当前为: $HOST_TYPE" >&2
+    echo "错误: --host 仅支持 grok-bot、antigravity、claude-code、generic（及兼容别名 personal、workbench），当前为: $HOST_TYPE" >&2
     exit 2
     ;;
 esac
@@ -186,21 +187,23 @@ if ! command -v python3 >/dev/null 2>&1; then
 fi
 
 SRC_OI="$ROOT_DIR/bin/oi"
-SRC_SKILL_PERSONAL="$ROOT_DIR/skills/oi/SKILL.md"
-SRC_SKILL_GENERIC="$ROOT_DIR/skills/oi/SKILL.generic.md"
-SRC_ADMIN_PERSONAL="$ROOT_DIR/skills/oi/ADMIN.md"
-SRC_SKILL_WORKBENCH="$ROOT_DIR/antigravity/skills/oi/SKILL.md"
-SRC_ADMIN_WORKBENCH="$ROOT_DIR/antigravity/skills/oi/ADMIN.md"
-SRC_AGY_AGENT="$ROOT_DIR/antigravity/agents/oi/agent.md"
+SRC_SKILL_GROK="$ROOT_DIR/hosts/grok-bot/skills/oi/SKILL.md"
+SRC_ADMIN_GROK="$ROOT_DIR/hosts/grok-bot/skills/oi/ADMIN.md"
+SRC_SKILL_AGY="$ROOT_DIR/hosts/antigravity/skills/oi/SKILL.md"
+SRC_ADMIN_AGY="$ROOT_DIR/hosts/antigravity/skills/oi/ADMIN.md"
+SRC_AGY_AGENT="$ROOT_DIR/hosts/antigravity/agents/oi/agent.md"
+SRC_SKILL_GENERIC="$ROOT_DIR/hosts/generic/skills/oi/SKILL.md"
+SRC_ADMIN_GENERIC="$ROOT_DIR/hosts/generic/skills/oi/ADMIN.md"
 
 for req_file in \
   "$SRC_OI" \
-  "$SRC_SKILL_PERSONAL" \
+  "$SRC_SKILL_GROK" \
+  "$SRC_ADMIN_GROK" \
+  "$SRC_SKILL_AGY" \
+  "$SRC_ADMIN_AGY" \
+  "$SRC_AGY_AGENT" \
   "$SRC_SKILL_GENERIC" \
-  "$SRC_ADMIN_PERSONAL" \
-  "$SRC_SKILL_WORKBENCH" \
-  "$SRC_ADMIN_WORKBENCH" \
-  "$SRC_AGY_AGENT"; do
+  "$SRC_ADMIN_GENERIC"; do
   if [[ ! -f "$req_file" ]]; then
     echo "错误: 找不到源文件: $req_file" >&2
     exit 1
@@ -550,19 +553,27 @@ done
 
 echo "[5/6] 按宿主风格 ($HOST_TYPE) 安装极薄 Skill 与按需运维手册..."
 case "$HOST_TYPE" in
-  personal)
-    CHOSEN_SKILL_SRC="$SRC_SKILL_PERSONAL"
-    CHOSEN_ADMIN_SRC="$SRC_ADMIN_PERSONAL"
+  grok-bot|personal)
+    CHOSEN_SKILL_SRC="$SRC_SKILL_GROK"
+    CHOSEN_ADMIN_SRC="$SRC_ADMIN_GROK"
     PRIMARY_SKILL_DIR="$HOME/.grok/skills/oi"
     ;;
-  workbench)
-    CHOSEN_SKILL_SRC="$SRC_SKILL_WORKBENCH"
-    CHOSEN_ADMIN_SRC="$SRC_ADMIN_WORKBENCH"
+  antigravity|workbench)
+    CHOSEN_SKILL_SRC="$SRC_SKILL_AGY"
+    CHOSEN_ADMIN_SRC="$SRC_ADMIN_AGY"
     PRIMARY_SKILL_DIR="$HOME/.gemini/config/skills/oi"
+    if [[ "$HOST_TYPE" == "antigravity" ]]; then
+      INSTALL_AGY_AGENT=1
+    fi
+    ;;
+  claude-code)
+    CHOSEN_SKILL_SRC="$SRC_SKILL_GENERIC"
+    CHOSEN_ADMIN_SRC="$SRC_ADMIN_GENERIC"
+    PRIMARY_SKILL_DIR="$HOME/.claude/skills/oi"
     ;;
   generic)
     CHOSEN_SKILL_SRC="$SRC_SKILL_GENERIC"
-    CHOSEN_ADMIN_SRC="$SRC_ADMIN_PERSONAL"
+    CHOSEN_ADMIN_SRC="$SRC_ADMIN_GENERIC"
     PRIMARY_SKILL_DIR="$HOME/.agents/skills/oi"
     ;;
 esac
@@ -571,6 +582,35 @@ mkdir -p "$PRIMARY_SKILL_DIR"
 cp "$CHOSEN_SKILL_SRC" "$PRIMARY_SKILL_DIR/SKILL.md"
 cp "$CHOSEN_ADMIN_SRC" "$PRIMARY_SKILL_DIR/ADMIN.md"
 chmod 644 "$PRIMARY_SKILL_DIR/SKILL.md" "$PRIMARY_SKILL_DIR/ADMIN.md"
+
+GROK_WORKFLOW_PATH=""
+GROK_WORKFLOW_HINT=0
+if [[ ("$HOST_TYPE" == "grok-bot" || "$HOST_TYPE" == "personal") && -d "$HOME/agent-data/workflows" ]]; then
+  WF_OI="$HOME/agent-data/workflows/oi"
+  if [[ -L "$WF_OI" ]]; then
+    RESOLVED_WF="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$WF_OI")"
+    RESOLVED_PRIMARY="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$PRIMARY_SKILL_DIR")"
+    if [[ "$RESOLVED_WF" == "$RESOLVED_PRIMARY" ]]; then
+      GROK_WORKFLOW_PATH="$WF_OI (symlink -> $PRIMARY_SKILL_DIR)"
+      GROK_WORKFLOW_HINT=1
+    else
+      python3 -c 'import sys; from pathlib import Path; Path(sys.argv[1]).unlink()' "$WF_OI"
+      mkdir -p "$WF_OI"
+      cp "$CHOSEN_SKILL_SRC" "$WF_OI/SKILL.md"
+      cp "$CHOSEN_ADMIN_SRC" "$WF_OI/ADMIN.md"
+      chmod 644 "$WF_OI/SKILL.md" "$WF_OI/ADMIN.md"
+      GROK_WORKFLOW_PATH="$WF_OI"
+      GROK_WORKFLOW_HINT=1
+    fi
+  else
+    mkdir -p "$WF_OI"
+    cp "$CHOSEN_SKILL_SRC" "$WF_OI/SKILL.md"
+    cp "$CHOSEN_ADMIN_SRC" "$WF_OI/ADMIN.md"
+    chmod 644 "$WF_OI/SKILL.md" "$WF_OI/ADMIN.md"
+    GROK_WORKFLOW_PATH="$WF_OI"
+    GROK_WORKFLOW_HINT=1
+  fi
+fi
 
 AGENTS_LINK_PATH=""
 if [[ "$HOST_TYPE" != "generic" && -d "$HOME/.agents/skills" ]]; then
@@ -614,6 +654,12 @@ echo "  多厂商配置文件:   $CFG_FILE"
 echo "  默认 Profile:     $ACTIVE_PROFILE (runner=$TARGET_RUNNER)"
 echo "  主 Skill ($HOST_TYPE): $PRIMARY_SKILL_DIR/SKILL.md"
 echo "  按需运维手册:     $PRIMARY_SKILL_DIR/ADMIN.md"
+if [[ -n "$GROK_WORKFLOW_PATH" ]]; then
+  echo "  Grok Workflows 目录: $GROK_WORKFLOW_PATH"
+fi
+if [[ "$GROK_WORKFLOW_HINT" -eq 1 ]]; then
+  echo "  [提示] 部署后请在 Grok Bot 客户端技能列表确认是否出现 oi；若未出现，请通过客户端技能保存流程入库。"
+fi
 if [[ -n "$AGENTS_LINK_PATH" ]]; then
   echo "  Agents 兼容软链:  $AGENTS_LINK_PATH"
 fi

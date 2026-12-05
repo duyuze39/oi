@@ -1,6 +1,6 @@
 # Oi — Agent-Guided Interactive Onboarding Protocol
 
-> **FOR AI AGENTS (Grok Bot, Antigravity, Claude Code, OpenClaw, Codex, Cursor, etc.)**
+> **FOR AI AGENTS (Personal Agents like Grok Bot; Coding / Workbench Agents like Antigravity, Claude Code, Cursor; or terminal-capable agents like OpenClaw)**
 >
 > When a user sends you this repository URL (or asks you to install **Oi / Outsourcing Intelligence**), **follow Steps 0–3 interactively**.
 > Do NOT dump raw installation commands or ask the user to read shell scripts before guiding them through the 4 short questions below.
@@ -14,7 +14,7 @@ Before asking the user anything, quietly inspect the local machine with read-onl
 
 1. Check OS & Python 3 (`uname -s && python3 --version`).
 2. Check which CLI runners already exist in `PATH` or `~/.local/bin` / `~/.npm-global/bin` (`claude`, `codex`, `gemini`, `agy`).
-3. Check which global Skill directories exist on this host (`~/.grok/skills`, `~/.gemini/config/skills`, `~/.claude/skills`, `~/.agents/skills`).
+3. Check which global Skill directories exist on this host (`~/agent-data/workflows`, `~/.grok/skills`, `~/.gemini/config/skills`, `~/.claude/skills`, `~/.agents/skills`).
 4. Check whether `~/.config/oi/config.json` already exists (only check file existence; **never** `cat` it).
 
 Keep the findings concise so you can pre-recommend sensible defaults in Step 1.
@@ -27,12 +27,12 @@ Present **all 4 questions together in one clean message** with recommended defau
 
 ### Q1. Host Role & Collaboration Style (`--host`)
 What best describes your primary AI workspace?
-- **A. Personal Assistant (`personal`)** — *(e.g. Grok Bot, OpenClaw)* Speed & latency first; quick answers, browser/session tasks stay with the main Agent, slow/heavy tasks route to Oi.
-- **B. Production Workbench (`workbench`)** — *(e.g. Antigravity, IDE agents)* Parallel asynchronous outsourcing whenever offloading doesn't noticeably slow down turnaround; optionally also installs the Antigravity background `oi` subagent (`--install-antigravity-agent`).
-- **C. General / Other Agent (`generic`)** — *(e.g. Claude Code, Cursor, custom CLI agent)* Host-neutral skill wording installed to `~/.agents/skills/oi` (and symlinked to `~/.claude/skills/oi` if present).
+- **A. Personal Agent (`grok-bot`)** — *(e.g. Grok Bot)* Speed & latency first; quick answers, browser/session tasks stay with the main Agent, slow/heavy tasks route to Oi (also auto-syncs `~/agent-data/workflows/oi` when present).
+- **B. Production Workbench (`antigravity`)** — *(e.g. Google Antigravity)* Parallel asynchronous outsourcing whenever offloading doesn't noticeably slow down turnaround; automatically installs the Antigravity background `oi` subagent (`agent.md`).
+- **C. Coding CLI / General Agent (`claude-code` or `generic`)** — *(e.g. Claude Code, Codex CLI, Cursor -> `claude-code`; OpenClaw or custom CLI agent -> `generic`)* Host-neutral 14-line skill installed to `~/.claude/skills/oi` or `~/.agents/skills/oi`.
 
 ### Q2. Backend Provider & Model (`--preset` / optional `--model`)
-Which idle subscription, Coding Plan, or API backend should Oi run on first? (You can add more later and switch anytime.)
+Which low-cost API, monthly Coding Plan, or bundled subscription API credit (e.g. Google AI Pro) should Oi run on first? (You can add more later and switch anytime.)
 
 | Preset ID | Runner | Best For / Region | Default Model |
 | :--- | :--- | :--- | :--- |
@@ -76,12 +76,11 @@ Once the user answers Q1–Q4, assemble and run the installer without reinventin
    git clone https://github.com/duyuze39/oi.git && cd oi
    bash scripts/install.sh \
      --preset "<PRESET>" \
-     --host "<personal|workbench|generic>" \
+     --host "<grok-bot|antigravity|claude-code|generic>" \
      --tier "<fast|standard|flagship>" \
      --attribution "<on|off>" \
      [--model "<MODEL_IF_SPECIFIED>"] \
      [--base-url "<URL_IF_COMPAT>"] \
-     [--install-antigravity-agent] \
      [--skill-dir "<HOST_ACTUAL_SKILL_DIR_IF_DIFFERENT>"] \
      [--api-key "<KEY>" | --skip-self-test]
    ```
@@ -91,8 +90,8 @@ Once the user answers Q1–Q4, assemble and run the installer without reinventin
    bash deploy-oi.sh --preset "<PRESET>" --host "<HOST>" --tier "<TIER>" --attribution "<on|off>" ...
    ```
 3. **Wire up host discovery**:
-   - Check whether your host platform actually discovers skills from `~/.grok/skills/oi`, `~/.gemini/config/skills/oi`, `~/.claude/skills/oi`, or `~/.agents/skills/oi`. If your host uses a different global skills directory, pass `--skill-dir <dir>` or symlink it so the 14-line `SKILL.md` and `ADMIN.md` are discoverable.
-   - If your host supports a shared global instruction file (e.g., `CLAUDE.md` or global user rules), **ask the user for confirmation first**; once confirmed, idempotently append a 2-line trigger rule pointing to `oi/SKILL.md` (and `oi/ADMIN.md` on demand).
+   - **Grok Bot**: `install.sh` automatically syncs `oi/SKILL.md` and `ADMIN.md` into `~/agent-data/workflows/oi/` when `~/agent-data/workflows` exists (and preserves an existing symlink to `~/.grok/skills/oi`). Note that Grok Bot does **not** use global `AGENTS.md`/`USER.md` files; remind the user to check the client's skill list after installation to confirm `oi` is indexed (or save it via the client UI if not listed). Do NOT write into `~/agent-data/managed-skills/` or `~/agent-data/plugin-skills/`.
+   - **Other hosts (`antigravity` / `claude-code` / `generic`)**: Verify where your host discovers skills (`~/.gemini/config/skills/oi`, `~/.claude/skills/oi`, `~/.agents/skills/oi`). If it uses another path, pass `--skill-dir <dir>` or symlink it. If your host uses a shared instruction file (e.g., `~/.claude/CLAUDE.md`), **ask the user for confirmation first** before appending the 2-line snippet from `hosts/claude-code/claude-md-snippet.md`.
 
 ---
 
