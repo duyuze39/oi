@@ -1,5 +1,9 @@
 # Oi — Outsourcing Intelligence
 
+[![CI](https://github.com/duyuze39/oi/actions/workflows/ci.yml/badge.svg)](https://github.com/duyuze39/oi/actions/workflows/ci.yml)
+[![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 English | [简体中文](README_CN.md)
 
 **Oi sends the long, token-heavy part of an agent task to a headless CLI you configure, and returns a short receipt to the agent you already use.**
