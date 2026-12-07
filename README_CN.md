@@ -1,5 +1,9 @@
 # Oi（Outsourcing Intelligence，外包智能）
 
+[![CI](https://github.com/duyuze39/oi/actions/workflows/ci.yml/badge.svg)](https://github.com/duyuze39/oi/actions/workflows/ci.yml)
+[![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 [English](README.md) | 简体中文
 
 **Oi 把一次 Agent 任务里又长又耗额度的那一段交给你配置好的无头 CLI，再给正在用的主控 Agent 一张短回执。**
