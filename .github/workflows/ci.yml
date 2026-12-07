@@ -7,12 +7,17 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        # 3.8 is the minimum the code runs on (pathlib.Path.unlink(missing_ok=...)).
-        # 3.12 is a current release in that same range.
-        python-version: ["3.8", "3.12"]
+        include:
+          # 3.8 is the language minimum. setup-python publishes it for
+          # Ubuntu 24.04, not for 26.04 (ubuntu-latest).
+          - python-version: "3.8"
+            os: ubuntu-24.04
+          - python-version: "3.12"
+            os: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
