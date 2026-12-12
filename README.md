@@ -1,46 +1,58 @@
-# Oi — Outsourcing Intelligence
+<div align="center">
+
+# Oi (Outsourcing Intelligence)
+
+**Grok Bot, Codex, and Claude Code quota running out fast?**
+
+Outsource the trivial work to other good-value APIs or token plans. Save the main agent's quota without affecting the final delivery.
+
+[English](README.md) · [简体中文](README_CN.md)
+
+[Why Oi](#why-oi) · [Quick start](#quick-start) · [Hosts](#host-packs) · [How it works](#how-a-delegated-task-runs) · [Presets](#presets)
 
 [![CI](https://github.com/duyuze39/oi/actions/workflows/ci.yml/badge.svg)](https://github.com/duyuze39/oi/actions/workflows/ci.yml)
 [![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-English | [简体中文](README_CN.md)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/highlight-dark.svg">
+  <img alt="Oi. Trivial work outsourced. Save quota with a good-value API or Token Plan. Final delivery unaffected." src="assets/highlight.svg" width="960">
+</picture>
 
-**Oi sends the long, token-heavy part of an agent task to a headless CLI you configure, and returns a short receipt to the agent you already use.**
+</div>
 
-It is one Python 3 file, [`bin/oi`](bin/oi) (standard library only), plus a 14-line [`SKILL.md`](hosts/generic/skills/oi/SKILL.md). The main agent keeps the outline, the taste, and the final edit. Oi runs the bulk of the work through an existing runner — `claude`, `codex`, `gemini`, or `agy` — against a low-cost API, a monthly coding plan, or bundled credits such as the Gemini API / Google AI Pro.
+## Why Oi
+
+- **The main context stays short.** Logs, cleanup, translation, repetitive tests, and long drafts run on the other CLI. The main agent does not keep that bulk in its own context.
+- **A short receipt comes back.** It states the outcome: whether the run finished, which files changed, and a brief summary.
+- **One file, no dependencies.** [`bin/oi`](bin/oi) is a single Python 3 file and uses only the standard library.
+- **Eighteen built-in presets.** The long work can run on a low-cost API, a monthly coding plan, or bundled credits such as the Gemini API / Google AI Pro.
+- **The main agent still owns quality.** Outline, taste, and the final edit stay with it. Oi does the bulk.
+- **Keys stay out of the output.** They do not appear in the receipt or in the saved results.
 
 **Who it is for.** People who already work in a primary agent — [Grok Bot](hosts/grok-bot/README.md), [Google Antigravity](hosts/antigravity/README.md), [Claude Code, Codex CLI, or Cursor](hosts/claude-code/README.md), [OpenClaw, or any other terminal agent](hosts/generic/README.md) — and who already have a second account they would rather spend on logs, data cleanup, translation, repetitive tests, and long drafts.
 
-**What stays in context.** The host skill is the routing gate, a three-step craft loop, attribution, and stop-loss rules (the file is 14 lines). Provider and model changes live in `ADMIN.md` beside that skill and are read only when you ask to reconfigure. API keys stay in `~/.config/oi/config.json` (mode `0600`) and are redacted from stdout and from `.oi/` artifacts.
+```mermaid
+flowchart LR
+  A["Main agent"] -->|task.md| B[Oi]
+  B --> C["Headless runner"]
+  B -->|receipt| A
+```
 
 Current release: `v0.2.0` · [Changelog](CHANGELOG.md)
 
----
-
-## Try it in two minutes
+## Quick start
 
 You need Python 3. A real task also needs an API key and that preset's runner on `PATH`. Most presets, including the example below, use `claude`.
 
-From a checkout, with no key and no install:
+`deepseek` is the shortest full example: runner `claude`, model `deepseek-flash`, endpoint `https://api.deepseek.com/anthropic`.
 
 ```bash
 git clone https://github.com/duyuze39/oi.git
 cd oi
-python3 bin/oi --list-presets
-python3 bin/oi --help
-```
-
-`deepseek` is the shortest full example: runner `claude`, model `deepseek-flash`, endpoint `https://api.deepseek.com/anthropic`. Export `OI_API_KEY` in this shell first (the installer also reads `STEP_PLAN_API_KEY` when `--api-key` is omitted). The key is written to `~/.config/oi/config.json` and is not printed. If neither variable is set, the installer still copies `oi` and the skill, runs `oi --show-config`, and skips the live self-test.
-
-```bash
 export PATH="$HOME/.local/bin:$PATH"
 bash scripts/install.sh --preset deepseek --host generic --api-key "$OI_API_KEY"
 ```
-
-`--host generic` installs the neutral skill to `~/.agents/skills/oi/`. The same script copies `oi` to `~/.local/bin/oi` (and symlinks `~/bin/oi`). If `claude` is missing, the installer runs the hint stored in `bin/oi` (the Claude Code install script, then `npm install -g @anthropic-ai/claude-code`). Pass `--skip-runner-install` to skip that. Pass `--skip-self-test` to install without a live call.
-
-When a real key and the runner are both present, the installer runs `oi --show-config` (no secrets) and `oi --self-test`. A passing self-test prints `STATUS: SELF_TEST_PASSED`.
 
 One task after that:
 
@@ -77,7 +89,27 @@ Read-only, no file writes:
 oi --dir "$HOME/oi-demo" --mode readonly --prompt "List the files in this directory in one sentence."
 ```
 
+<details>
+<summary>Install details: no key yet, runner setup, and self-test</summary>
+
+From a checkout, with no key and no install:
+
+```bash
+git clone https://github.com/duyuze39/oi.git
+cd oi
+python3 bin/oi --list-presets
+python3 bin/oi --help
+```
+
+Export `OI_API_KEY` in this shell first (the installer also reads `STEP_PLAN_API_KEY` when `--api-key` is omitted). The key is written to `~/.config/oi/config.json` (mode `0600`) and is not printed. If neither variable is set, the installer still copies `oi` and the skill, runs `oi --show-config`, and skips the live self-test.
+
+`--host generic` installs the neutral skill to `~/.agents/skills/oi/`. The same script copies `oi` to `~/.local/bin/oi` (and symlinks `~/bin/oi`). If `claude` is missing, the installer runs the hint stored in `bin/oi` (the Claude Code install script, then `npm install -g @anthropic-ai/claude-code`). Pass `--skip-runner-install` to skip that. Pass `--skip-self-test` to install without a live call.
+
+When a real key and the runner are both present, the installer runs `oi --show-config` (no secrets) and `oi --self-test`. A passing self-test prints `STATUS: SELF_TEST_PASSED`.
+
 New shells pick up `~/.local/bin` from the `PATH` snippet the installer appends to `~/.bashrc`, `~/.zshrc`, and `~/.profile`. Omitting `--host` selects `personal`, the alias of `grok-bot`. `openrouter` and `anthropic-compat` store no model id: pass `--model`, and for `anthropic-compat` also `--base-url`.
+
+</details>
 
 ---
 
@@ -206,6 +238,11 @@ Runner install hints, used by the installer and by `oi --auto-install-runner`, a
 
 ```text
 oi/
+├── assets/                          # README banner, light and dark
+│   ├── highlight.svg
+│   ├── highlight-dark.svg
+│   ├── highlight-cn.svg
+│   └── highlight-cn-dark.svg
 ├── AGENT_INSTALL.md                 # 4-question install protocol for an agent
 ├── README.md                        # English
 ├── README_CN.md                     # Simplified Chinese

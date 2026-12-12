@@ -1,46 +1,58 @@
+<div align="center">
+
 # Oi（Outsourcing Intelligence，外包智能）
+
+**Grok Bot、Codex、Claude Code 额度用得飞快？**
+
+把琐碎工作外包给其他物美价廉的 API 或者 Token Plan，节省主 Agent 额度，还不影响最终交付效果。
+
+[English](README.md) · [简体中文](README_CN.md)
+
+[为什么用 Oi](#为什么用-oi) · [快速开始](#快速开始) · [宿主适配](#宿主适配包) · [工作方式](#一次外包怎么跑) · [预设](#预设)
 
 [![CI](https://github.com/duyuze39/oi/actions/workflows/ci.yml/badge.svg)](https://github.com/duyuze39/oi/actions/workflows/ci.yml)
 [![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-[English](README.md) | 简体中文
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/highlight-cn-dark.svg">
+  <img alt="Oi。琐碎工作外包出去。用平价 API 或 Token Plan 省额度。最终交付不受影响。" src="assets/highlight-cn.svg" width="960">
+</picture>
 
-**Oi 把一次 Agent 任务里又长又耗额度的那一段交给你配置好的无头 CLI，再给正在用的主控 Agent 一张短回执。**
+</div>
 
-它是一个 Python 3 文件 [`bin/oi`](bin/oi)（只用标准库），外加一份 14 行的 [`SKILL.md`](hosts/generic/skills/oi/SKILL.md)。结构、审美和最后一版仍由主控 Agent 定。Oi 通过已有的 runner —— `claude`、`codex`、`gemini` 或 `agy` —— 去跑平价 API、包月 Coding Plan，或 Gemini API / Google AI Pro 这类订阅附赠额度。
+## 为什么用 Oi
 
-**给谁用。** 已经在用主控 Agent 的人： [Grok Bot](hosts/grok-bot/README.md)、[Google Antigravity](hosts/antigravity/README.md)、[Claude Code、Codex CLI 或 Cursor](hosts/claude-code/README.md)、[OpenClaw 或其他能跑终端的 Agent](hosts/generic/README.md)。你手里还有另一套账号，更适合拿去读长日志、清洗数据、翻译、补重复测试、铺长文初稿。
+- **主上下文保持短。** 长日志、清洗、翻译、重复测试和长文初稿都交给另一个 CLI 去跑，主控不用把这些长内容留在自己的上下文里。
+- **拿回来的是一张短回执。** 上面是结果：完成与否、改了哪些文件、一段简短摘要。
+- **一个文件，零依赖。** [`bin/oi`](bin/oi) 是单个 Python 3 文件，只用标准库。
+- **内置 18 个预设。** 这些长工作可以接到平价 API、包月 Coding Plan，或 Gemini API / Google AI Pro 这类订阅附赠额度。
+- **质量仍由主控 Agent 把关。** 结构、审美和最后一版留在主控。Oi 负责把量大的部分跑完。
+- **密钥不出现在输出里。** 回执里看不到，保存下来的结果里也看不到。
 
-**上下文里留下什么。** 宿主技能就是路由闸门、三段式打磨、署名和止损（文件一共 14 行）。换厂商、换模型写在旁边的 `ADMIN.md` 里，只有你提出要改配置时才读。API Key 只放在 `~/.config/oi/config.json`（权限 `0600`），并从 stdout 和 `.oi/` 产物里脱敏。
+**给谁用。** 已经在用主控 Agent 的人：[Grok Bot](hosts/grok-bot/README.md)、[Google Antigravity](hosts/antigravity/README.md)、[Claude Code、Codex CLI 或 Cursor](hosts/claude-code/README.md)、[OpenClaw 或其他能跑终端的 Agent](hosts/generic/README.md)。你手里还有另一套账号，更适合拿去读长日志、清洗数据、翻译、补重复测试、铺长文初稿。
+
+```mermaid
+flowchart LR
+  A["主控 Agent"] -->|task.md| B[Oi]
+  B --> C["无头 runner"]
+  B -->|回执| A
+```
 
 当前版本：`v0.2.0` · [更新日志](CHANGELOG.md)
 
----
-
-## 两分钟跑通
+## 快速开始
 
 需要 Python 3。真正派一次任务还需要对应预设的 API Key，以及该预设的 runner 在 `PATH` 里。下面的例子和多数预设一样，用的是 `claude`。
 
-克隆之后，不装、不填 Key，也可以先看预设和参数：
+`deepseek` 是最短的完整例子：runner `claude`，模型 `deepseek-flash`，端点 `https://api.deepseek.com/anthropic`。
 
 ```bash
 git clone https://github.com/duyuze39/oi.git
 cd oi
-python3 bin/oi --list-presets
-python3 bin/oi --help
-```
-
-`deepseek` 是最短的完整例子：runner `claude`，模型 `deepseek-flash`，端点 `https://api.deepseek.com/anthropic`。先在当前 shell 里导出 `OI_API_KEY`（省略 `--api-key` 时，安装脚本也会读 `STEP_PLAN_API_KEY`）。Key 写入 `~/.config/oi/config.json`，过程不回显。两个变量都没设置时，安装脚本仍会拷贝 `oi` 和技能、运行 `oi --show-config`，并跳过在线自检。
-
-```bash
 export PATH="$HOME/.local/bin:$PATH"
 bash scripts/install.sh --preset deepseek --host generic --api-key "$OI_API_KEY"
 ```
-
-`--host generic` 把中立版技能装到 `~/.agents/skills/oi/`。同一条脚本把 `oi` 拷到 `~/.local/bin/oi`，并做 `~/bin/oi` 软链。如果找不到 `claude`，安装脚本会执行 `bin/oi` 里写好的安装提示（Claude Code 安装脚本，失败再 `npm install -g @anthropic-ai/claude-code`）。不想自动装 runner 就加 `--skip-runner-install`。不想在安装时打一次在线调用就加 `--skip-self-test`。
-
-Key 和 runner 都在时，安装脚本会跑 `oi --show-config`（不含密钥）和 `oi --self-test`。自检通过时会打印 `STATUS: SELF_TEST_PASSED`。
 
 接着派一个最小任务：
 
@@ -77,7 +89,27 @@ SUMMARY:
 oi --dir "$HOME/oi-demo" --mode readonly --prompt "List the files in this directory in one sentence."
 ```
 
+<details>
+<summary>安装细节：先不填 Key、runner 怎么装、自检</summary>
+
+克隆之后，不装、不填 Key，也可以先看预设和参数：
+
+```bash
+git clone https://github.com/duyuze39/oi.git
+cd oi
+python3 bin/oi --list-presets
+python3 bin/oi --help
+```
+
+先在当前 shell 里导出 `OI_API_KEY`（省略 `--api-key` 时，安装脚本也会读 `STEP_PLAN_API_KEY`）。Key 写入 `~/.config/oi/config.json`（权限 `0600`），过程不回显。两个变量都没设置时，安装脚本仍会拷贝 `oi` 和技能、运行 `oi --show-config`，并跳过在线自检。
+
+`--host generic` 把中立版技能装到 `~/.agents/skills/oi/`。同一条脚本把 `oi` 拷到 `~/.local/bin/oi`，并做 `~/bin/oi` 软链。如果找不到 `claude`，安装脚本会执行 `bin/oi` 里写好的安装提示（Claude Code 安装脚本，失败再 `npm install -g @anthropic-ai/claude-code`）。不想自动装 runner 就加 `--skip-runner-install`。不想在安装时打一次在线调用就加 `--skip-self-test`。
+
+Key 和 runner 都在时，安装脚本会跑 `oi --show-config`（不含密钥）和 `oi --self-test`。自检通过时会打印 `STATUS: SELF_TEST_PASSED`。
+
 新开的 shell 会从安装脚本追加到 `~/.bashrc`、`~/.zshrc`、`~/.profile` 的 `PATH` 片段里找到 `~/.local/bin`。不写 `--host` 时默认是 `personal`，也就是 `grok-bot` 的别名。`openrouter` 和 `anthropic-compat` 不预存模型名：请加 `--model`；`anthropic-compat` 还要加 `--base-url`。
+
+</details>
 
 ---
 
@@ -206,6 +238,11 @@ oi --configure-profile custom --preset anthropic-compat \
 
 ```text
 oi/
+├── assets/                          # README 横幅，浅色与深色
+│   ├── highlight.svg
+│   ├── highlight-dark.svg
+│   ├── highlight-cn.svg
+│   └── highlight-cn-dark.svg
 ├── AGENT_INSTALL.md                 # 给 Agent 的 4 题安装协议
 ├── README.md                        # 英文
 ├── README_CN.md                     # 简体中文
