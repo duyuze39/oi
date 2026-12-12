@@ -7,7 +7,8 @@
   <img alt="Grok Bot、Codex、Claude Code 额度用得飞快？" src="assets/headline-cn.svg" width="760">
 </picture>
 
-把琐碎工作外包给其他物美价廉的 API 或者 Token Plan，节省主 Agent 额度，还不影响最终交付效果。
+把琐碎工作外包给其他物美价廉的 API 或者 Token Plan，<br>
+节省主 Agent 额度，还不影响最终交付效果。
 
 [English](README.md) · [简体中文](README_CN.md)
 
