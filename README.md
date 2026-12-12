@@ -2,15 +2,9 @@
 
 # Oi (Outsourcing Intelligence)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/headline-dark.svg">
-  <img alt="Grok Bot, Codex, and Claude Code quota running out fast?" src="assets/headline.svg" width="517">
-</picture>
+**Grok Bot, Codex, and Claude Code quota running out fast?**
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/solution-dark.svg">
-  <img alt="Outsource the trivial work to other good-value APIs or token plans. Save the main agent's quota without affecting the final delivery." src="assets/solution.svg" width="648">
-</picture>
+Outsource the trivial work to other good-value APIs or token plans. Save the main agent's quota without affecting the final delivery.
 
 [English](README.md) · [简体中文](README_CN.md)
 
@@ -244,15 +238,7 @@ Runner install hints, used by the installer and by `oi --auto-install-runner`, a
 
 ```text
 oi/
-├── assets/                          # opening line and banner, light and dark
-│   ├── headline.svg
-│   ├── headline-dark.svg
-│   ├── headline-cn.svg
-│   ├── headline-cn-dark.svg
-│   ├── solution.svg
-│   ├── solution-dark.svg
-│   ├── answer-cn.svg
-│   ├── answer-cn-dark.svg
+├── assets/                          # README banner, light and dark
 │   ├── highlight.svg
 │   ├── highlight-dark.svg
 │   ├── highlight-cn.svg
