@@ -32,8 +32,8 @@
 
 ```mermaid
 flowchart LR
-  A["Main agent<br/>outline, taste, final edit"] -->|task.md| B[Oi]
-  B --> C["Headless runner<br/>claude / codex / gemini / agy"]
+  A["Main agent"] -->|task.md| B[Oi]
+  B --> C["Headless runner"]
   C --> D["API or coding plan"]
   B -->|receipt| A
 ```
