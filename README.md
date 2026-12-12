@@ -18,8 +18,8 @@ Outsource the trivial work to other good-value APIs or token plans. Save the mai
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-  <img alt="Oi. Trivial work is outsourced, the main quota is saved on a good-value API or token plan, and the final delivery is unaffected." src="assets/banner.svg" width="960">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/highlight-dark.svg">
+  <img alt="Oi. Trivial work is outsourced, the main quota is saved on a good-value API or token plan, and the final delivery is unaffected." src="assets/highlight.svg" width="960">
 </picture>
 
 </div>
@@ -246,10 +246,10 @@ oi/
 │   ├── headline-dark.svg
 │   ├── headline-cn.svg
 │   ├── headline-cn-dark.svg
-│   ├── banner.svg
-│   ├── banner-dark.svg
-│   ├── banner-cn.svg
-│   └── banner-cn-dark.svg
+│   ├── highlight.svg
+│   ├── highlight-dark.svg
+│   ├── highlight-cn.svg
+│   └── highlight-cn-dark.svg
 ├── AGENT_INSTALL.md                 # 4-question install protocol for an agent
 ├── README.md                        # English
 ├── README_CN.md                     # Simplified Chinese

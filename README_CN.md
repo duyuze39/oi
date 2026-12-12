@@ -18,8 +18,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-cn-dark.svg">
-  <img alt="Oi。琐碎工作外包出去，用平价 API 或 Token Plan 省下主额度，最终交付不受影响。" src="assets/banner-cn.svg" width="960">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/highlight-cn-dark.svg">
+  <img alt="Oi。琐碎工作外包出去，用平价 API 或 Token Plan 省下主额度，最终交付不受影响。" src="assets/highlight-cn.svg" width="960">
 </picture>
 
 </div>
@@ -246,10 +246,10 @@ oi/
 │   ├── headline-dark.svg
 │   ├── headline-cn.svg
 │   ├── headline-cn-dark.svg
-│   ├── banner.svg
-│   ├── banner-dark.svg
-│   ├── banner-cn.svg
-│   └── banner-cn-dark.svg
+│   ├── highlight.svg
+│   ├── highlight-dark.svg
+│   ├── highlight-cn.svg
+│   └── highlight-cn-dark.svg
 ├── AGENT_INSTALL.md                 # 给 Agent 的 4 题安装协议
 ├── README.md                        # 英文
 ├── README_CN.md                     # 简体中文
