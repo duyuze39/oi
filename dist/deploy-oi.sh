@@ -62,6 +62,9 @@ EXIT_MODEL_NOT_FOUND = 12
 EXIT_MAX_TURNS = 13
 EXIT_TIMEOUT = 124
 
+# claude runner 的 --max-turns：限制 API 往返，不是回执 TURNS（runner num_turns）。
+DEFAULT_MAX_TURNS = 100
+
 VALID_RUNNERS = ("claude", "codex", "gemini", "agy")
 VALID_TIERS = ("fast", "standard", "flagship")
 
@@ -328,6 +331,7 @@ class ExecutionOutcome:
     mode: str
     duration_sec: float
     turns: int | None
+    max_turns: int
     session_id: str
     changed_files: list[tuple[str, int]]
     result_text: str
@@ -1134,6 +1138,17 @@ def truncate_summary(text: str, max_chars: int) -> str:
     return f"{cleaned[:max_chars].rstrip()}\n[已截断，完整内容见 FULL_RESULT_FILE]"
 
 
+def build_max_turns_hint(work_dir: Path, session_id: str, max_turns: int) -> str:
+    """MAX_TURNS 续跑提示：保留 --resume，并要求提高本次用过的 --max-turns。"""
+    quoted_dir = shlex.quote(str(work_dir))
+    return (
+        f"已达到本次 --max-turns {max_turns}。"
+        f'可执行 oi --dir {quoted_dir} --resume {session_id} '
+        f'--max-turns <高于{max_turns}> --prompt "继续完成剩余步骤" 续跑。'
+        f"请传入高于 {max_turns} 的 --max-turns；沿用相同预算可能再次达到上限。"
+    )
+
+
 def format_outcome_stdout(
     outcome: ExecutionOutcome,
     work_dir: Path,
@@ -1150,6 +1165,7 @@ def format_outcome_stdout(
         f"MODE: {outcome.mode}",
         f"DURATION_SEC: {outcome.duration_sec:.1f}",
         f"TURNS: {outcome.turns if outcome.turns is not None else 'unknown'}",
+        "TURNS_NOTE: runner JSON 字段 num_turns，与 --max-turns 不是同一计数",
         f"SESSION_ID: {outcome.session_id or 'none'}",
         "CHANGED_FILES:",
     ]
@@ -1175,10 +1191,7 @@ def format_outcome_stdout(
     elif outcome.status in ("RATE_LIMITED", "AUTH_ERROR"):
         lines.append("ACTION_HINT: 禁止自动重试，请直接向用户报告原因。")
     elif outcome.status == "MAX_TURNS" and outcome.session_id:
-        quoted_dir = shlex.quote(str(work_dir))
-        lines.append(
-            f'ACTION_HINT: 可执行 oi --dir {quoted_dir} --resume {outcome.session_id} --prompt "继续完成剩余步骤" 续跑。'
-        )
+        lines.append(f"ACTION_HINT: {build_max_turns_hint(work_dir, outcome.session_id, outcome.max_turns)}")
 
     return "\n".join(lines)
 
@@ -1279,6 +1292,7 @@ def execute_runner_task(
         mode=mode_label,
         duration_sec=duration_sec,
         turns=parsed.turns,
+        max_turns=max_turns,
         session_id=parsed.session_id,
         changed_files=changed_files,
         result_text=result_text,
@@ -1794,7 +1808,15 @@ def build_arg_parser() -> argparse.ArgumentParser:
         default="full",
         help="权限模式：full（默认全自动）/ edit（仅编辑放行）/ readonly（只读分析）",
     )
-    parser.add_argument("--max-turns", type=int, default=25, help="最大代理轮次（默认 25）")
+    parser.add_argument(
+        "--max-turns",
+        type=int,
+        default=DEFAULT_MAX_TURNS,
+        help=(
+            "传给 claude runner 的代理轮次上限（默认 %(default)s），限制 Claude Code 的 API 往返。"
+            "回执 TURNS 是 runner JSON 的 num_turns，与 --max-turns 不是同一计数，数值不会被改写"
+        ),
+    )
     parser.add_argument("--timeout", type=int, default=600, help="超时时间秒数（默认 600）")
     parser.add_argument("--resume", help="传入上次的 SESSION_ID 续跑或返工")
     parser.add_argument("--max-summary-chars", type=int, default=2500, help="stdout 摘要最大字符数（默认 2500）")
