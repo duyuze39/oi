@@ -9,7 +9,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/solution-cn-dark.svg">
-  <img alt="把琐碎工作外包给其他物美价廉的 API 或者 Token Plan，节省主 Agent 额度，还不影响最终交付效果。" src="assets/solution-cn.svg" width="669">
+  <img alt="把琐碎工作外包给其他物美价廉的 API 或者 Token Plan，节省主 Agent 额度，还不影响最终交付效果。" src="assets/solution-cn.svg" width="670">
 </picture>
 
 [English](README.md) · [简体中文](README_CN.md)
