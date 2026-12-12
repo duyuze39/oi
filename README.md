@@ -55,7 +55,7 @@ EOF
 oi --dir "$HOME/oi-demo" --task-file "$HOME/oi-demo/task.md"
 ```
 
-A run always prints a receipt. The skill tells the host to read `STATUS`, `CHANGED_FILES`, `SESSION_ID`, and `SUMMARY`. The command also prints `SUBTYPE`, `MODE`, `DURATION_SEC`, and `TURNS`. Shortened:
+A run always prints a receipt. The skill tells the host to read `STATUS`, `CHANGED_FILES`, `SESSION_ID`, and `SUMMARY`. The command also prints `SUBTYPE`, `MODE`, `DURATION_SEC`, and `TURNS`. `TURNS` is the runner JSON field `num_turns` (`TURNS_NOTE` says so). It is not the same count as `--max-turns` (default 100). On the claude runner that flag caps Claude Code API round-trips. A successful `num_turns` can be higher than the cap; when Claude Code stops for max turns, `num_turns` is often the cap plus one. Oi prints that number unchanged. Shortened:
 
 ```text
 STATUS: SUCCESS
@@ -124,7 +124,7 @@ Every built-in preset defaults to tier `standard`. Change it with `oi --set-tier
 
 Stdout is the receipt. The full body is also stored at `<work-dir>/.oi/last-result.md`, and the raw run (with stderr) at `.oi/last-run.json`. Secrets are replaced with `***REDACTED***`. Snapshot diffs skip `.git`, `node_modules`, `__pycache__`, `.venv`, and `.oi`.
 
-Stop-loss exit codes: `10` auth, `11` rate limit, `12` model not found, `13` max turns (the receipt includes an `--resume` hint), `124` timeout, `2` config error. The skill tells the host to report `10` and `11` immediately. Harmless `[claude-code:unrecognized_model]` lines are dropped from `SUMMARY` and kept in `.oi/last-run.json`.
+Stop-loss exit codes: `10` auth, `11` rate limit, `12` model not found, `13` max turns (the receipt still suggests `--resume`, names the `--max-turns` budget that was used, and tells you to pass a higher `--max-turns` on that resume because the same budget can hit the cap again), `124` timeout, `2` config error. The skill tells the host to report `10` and `11` immediately. Harmless `[claude-code:unrecognized_model]` lines are dropped from `SUMMARY` and kept in `.oi/last-run.json`.
 
 On the `claude` runner, a non-empty `base_url` removes `ANTHROPIC_API_KEY` from the child environment and sets `ANTHROPIC_DEFAULT_SONNET_MODEL`, `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_HAIKU_MODEL`, and `CLAUDE_CODE_SUBAGENT_MODEL` to the active model.
 
@@ -133,7 +133,7 @@ Attribution defaults to on for a new config. `oi --set-attribution off` turns th
 Practical habits that match the skill:
 
 - Write the metric, the edge case, and the output shape in `task.md`.
-- Use `--resume` for two or three targeted fixes. A long session hits `--max-turns` (default 25) sooner than a new run that names the files.
+- Use `--resume` for two or three targeted fixes. If that resume follows a max-turns stop, pass a higher `--max-turns` than the budget in the hint; continuing with the same budget can hit the cap again. A long session still hits `--max-turns` (default 100) sooner than a new run that names the files. Receipt `TURNS` stays the runner's `num_turns`, not that budget.
 - Keep the last review of high-craft output on the main agent.
 
 ---
@@ -158,7 +158,7 @@ oi --profile <name>                        # this invocation only
 oi --configure-profile stepfun --preset stepfun-cn --api-key "<KEY>" --set-default
 ```
 
-`--task-file` and `--prompt` are mutually exclusive. `--prompt -` reads stdin. Other defaults: `--timeout 600`, `--max-summary-chars 2500`, `--dir .`. `oi --configure-profile` can pass `--runner`, `--base-url`, `--model`, `--tier`, and `--auto-install-runner`.
+`--task-file` and `--prompt` are mutually exclusive. `--prompt -` reads stdin. Other defaults: `--timeout 600`, `--max-turns 100`, `--max-summary-chars 2500`, `--dir .`. `--max-turns` is an explicit override of that cap; Oi still stops when the cap is reached. On the claude runner it is passed through as Claude Code's `--max-turns`. Receipt `TURNS` is the runner's `num_turns` and is not rewritten to match the cap. `oi --configure-profile` can pass `--runner`, `--base-url`, `--model`, `--tier`, and `--auto-install-runner`.
 
 ---
 

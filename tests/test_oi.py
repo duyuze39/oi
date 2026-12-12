@@ -514,8 +514,77 @@ class OiTestCase(unittest.TestCase):
         self.assertEqual(proc.returncode, 13)
         self.assertIn("STATUS: MAX_TURNS", proc.stdout)
         self.assertIn("SESSION_ID: sess-max-99", proc.stdout)
+        self.assertIn("TURNS: 5", proc.stdout)
+        self.assertIn("TURNS_NOTE: runner JSON 字段 num_turns，与 --max-turns 不是同一计数", proc.stdout)
         self.assertIn("oi --dir", proc.stdout)
         self.assertIn("--resume sess-max-99", proc.stdout)
+        self.assertIn("--max-turns <高于100>", proc.stdout)
+        self.assertIn("请传入高于 100 的 --max-turns", proc.stdout)
+        self.assertIn("沿用相同预算可能再次达到上限", proc.stdout)
+
+    def test_max_turns_default_and_explicit_budget(self) -> None:
+        mod = load_oi_module()
+        self.assertEqual(mod.DEFAULT_MAX_TURNS, 100)
+        self.assertEqual(mod.build_arg_parser().get_default("max_turns"), 100)
+
+        help_proc = self.run_oi(["--help"])
+        self.assertEqual(help_proc.returncode, 0, help_proc.stderr)
+        self.assertIn("num_turns", help_proc.stdout)
+        self.assertIn("不是同一计数", help_proc.stdout)
+        self.assertIn("100", help_proc.stdout)
+
+        dump_file = self.tmp / "max_turns_dump.json"
+        default_run = self.run_oi(
+            ["--dir", str(self.work_dir), "--prompt", "检查默认轮次上限"],
+            extra_env={"MOCK_ENV_DUMP": str(dump_file)},
+        )
+        self.assertEqual(default_run.returncode, 0, default_run.stdout + default_run.stderr)
+        default_args = json.loads(dump_file.read_text(encoding="utf-8"))["args"]
+        self.assertEqual(default_args[default_args.index("--max-turns") + 1], "100")
+
+        capped = self.run_oi(
+            ["--dir", str(self.work_dir), "--prompt", "复杂任务", "--max-turns", "40"],
+            scenario="max_turns",
+            extra_env={"MOCK_ENV_DUMP": str(dump_file)},
+        )
+        self.assertEqual(capped.returncode, 13)
+        self.assertIn("TURNS: 5", capped.stdout)
+        self.assertNotIn("TURNS: 40", capped.stdout)
+        self.assertNotIn("TURNS: 41", capped.stdout)
+        self.assertIn("--resume sess-max-99", capped.stdout)
+        self.assertIn("--max-turns <高于40>", capped.stdout)
+        self.assertIn("已达到本次 --max-turns 40", capped.stdout)
+        passed = json.loads(dump_file.read_text(encoding="utf-8"))["args"]
+        self.assertEqual(passed[passed.index("--max-turns") + 1], "40")
+
+        hinted = mod.format_outcome_stdout(
+            mod.ExecutionOutcome(
+                status="MAX_TURNS",
+                exit_code=13,
+                subtype="error_max_turns",
+                provider="stepfun",
+                runner="claude",
+                model="step-5",
+                tier="standard",
+                mode="full",
+                duration_sec=1.0,
+                turns=26,
+                max_turns=25,
+                session_id="sess-cap",
+                changed_files=[],
+                result_text="stopped",
+                stderr_text="",
+                stdout_raw="",
+                full_result_file=None,
+            ),
+            work_dir=self.work_dir,
+            max_summary_chars=2500,
+        )
+        self.assertIn("TURNS: 26\n", hinted)
+        self.assertNotIn("TURNS: 25", hinted)
+        self.assertIn("--resume sess-cap", hinted)
+        self.assertIn("--max-turns <高于25>", hinted)
+        self.assertIn("请传入高于 25 的 --max-turns", hinted)
 
     def test_rate_limit_exit_11_no_retry_hint(self) -> None:
         proc = self.run_oi(

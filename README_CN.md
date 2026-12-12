@@ -55,7 +55,7 @@ EOF
 oi --dir "$HOME/oi-demo" --task-file "$HOME/oi-demo/task.md"
 ```
 
-每次运行都会打出回执。技能要求宿主看 `STATUS`、`CHANGED_FILES`、`SESSION_ID` 和 `SUMMARY`。命令还会打印 `SUBTYPE`、`MODE`、`DURATION_SEC` 和 `TURNS`。下面是截短后的样子：
+每次运行都会打出回执。技能要求宿主看 `STATUS`、`CHANGED_FILES`、`SESSION_ID` 和 `SUMMARY`。命令还会打印 `SUBTYPE`、`MODE`、`DURATION_SEC` 和 `TURNS`。`TURNS` 是 runner JSON 的 `num_turns`（回执里的 `TURNS_NOTE` 会写明这一点），和 `--max-turns`（默认 100）不是同一计数。在 claude runner 上，这个参数限制的是 Claude Code 的 API 往返。成功时 `num_turns` 可以高于该上限；因轮次上限停下时，`num_turns` 常常是上限加一。Oi 不会改写这个数字。下面是截短后的样子：
 
 ```text
 STATUS: SUCCESS
@@ -124,7 +124,7 @@ oi --dir "$HOME/oi-demo" --mode readonly --prompt "List the files in this direct
 
 stdout 就是回执。全文另外落在 `<工作目录>/.oi/last-result.md`，原始运行（含 stderr）在 `.oi/last-run.json`。密钥会被换成 `***REDACTED***`。目录快照对比会跳过 `.git`、`node_modules`、`__pycache__`、`.venv` 和 `.oi`。
 
-止损退出码：`10` 鉴权失败，`11` 限流，`12` 模型不存在，`13` 达到轮次上限（回执里带 `--resume` 提示），`124` 超时，`2` 配置错误。技能要求宿主遇到 `10` 和 `11` 立即汇报、不要自动重试。无害的 `[claude-code:unrecognized_model]` 会从 `SUMMARY` 里滤掉，原始 stderr 仍留在 `.oi/last-run.json`。
+止损退出码：`10` 鉴权失败，`11` 限流，`12` 模型不存在，`13` 达到轮次上限（回执仍建议 `--resume`，写明本次用过的 `--max-turns`，并要求续跑时传入更高的 `--max-turns`，因为沿用相同预算可能再次达到上限），`124` 超时，`2` 配置错误。技能要求宿主遇到 `10` 和 `11` 立即汇报、不要自动重试。无害的 `[claude-code:unrecognized_model]` 会从 `SUMMARY` 里滤掉，原始 stderr 仍留在 `.oi/last-run.json`。
 
 `claude` runner 上，只要 `base_url` 非空，子进程环境会去掉 `ANTHROPIC_API_KEY`，并把 `ANTHROPIC_DEFAULT_SONNET_MODEL`、`ANTHROPIC_DEFAULT_OPUS_MODEL`、`ANTHROPIC_DEFAULT_HAIKU_MODEL`、`CLAUDE_CODE_SUBAGENT_MODEL` 设成当前模型。
 
@@ -133,7 +133,7 @@ stdout 就是回执。全文另外落在 `<工作目录>/.oi/last-result.md`，�
 和技能一致的用法：
 
 - 把口径、边界和输出格式写进 `task.md`。
-- `--resume` 用来做两到三次针对性修改。会话拉得很长时，会比「新开一次并写明文件」更早撞上 `--max-turns`（默认 25）。
+- `--resume` 用来做两到三次针对性修改。如果上一次是因为轮次上限停下的，续跑时要传入比提示里更高的 `--max-turns`；沿用相同预算可能再次达到上限。会话拉得很长时，仍会比「新开一次并写明文件」更早撞上 `--max-turns`（默认 100）。回执 `TURNS` 始终是 runner 的 `num_turns`，不是那份预算。
 - 高审美结果的最后一遍留在主控 Agent。
 
 ---
@@ -158,7 +158,7 @@ oi --profile <名称>                        # 只影响这一次
 oi --configure-profile stepfun --preset stepfun-cn --api-key "<KEY>" --set-default
 ```
 
-`--task-file` 和 `--prompt` 互斥。`--prompt -` 从标准输入读。其他默认值：`--timeout 600`、`--max-summary-chars 2500`、`--dir .`。`oi --configure-profile` 还可以带 `--runner`、`--base-url`、`--model`、`--tier` 和 `--auto-install-runner`。
+`--task-file` 和 `--prompt` 互斥。`--prompt -` 从标准输入读。其他默认值：`--timeout 600`、`--max-turns 100`、`--max-summary-chars 2500`、`--dir .`。`--max-turns` 仍是显式可覆盖的上限，到达上限时 Oi 会停下。在 claude runner 上，它会原样传给 Claude Code 的 `--max-turns`。回执 `TURNS` 是 runner 的 `num_turns`，不会被改写成与上限相同。`oi --configure-profile` 还可以带 `--runner`、`--base-url`、`--model`、`--tier` 和 `--auto-install-runner`。
 
 ---
 
