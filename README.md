@@ -251,8 +251,8 @@ oi/
 │   ├── headline-cn-dark.svg
 │   ├── solution.svg
 │   ├── solution-dark.svg
-│   ├── solution-cn.svg
-│   ├── solution-cn-dark.svg
+│   ├── answer-cn.svg
+│   ├── answer-cn-dark.svg
 │   ├── highlight.svg
 │   ├── highlight-dark.svg
 │   ├── highlight-cn.svg
