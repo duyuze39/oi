@@ -34,7 +34,6 @@
 flowchart LR
   A["主控 Agent"] -->|task.md| B[Oi]
   B --> C["无头 runner"]
-  C --> D["API 或 Coding Plan"]
   B -->|回执| A
 ```
 

@@ -34,7 +34,6 @@
 flowchart LR
   A["Main agent"] -->|task.md| B[Oi]
   B --> C["Headless runner"]
-  C --> D["API or coding plan"]
   B -->|receipt| A
 ```
 
