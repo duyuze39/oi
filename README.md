@@ -2,7 +2,12 @@
 
 # Oi (Outsourcing Intelligence)
 
-**Hand the long, token-heavy work to another CLI, and get a short receipt back. Your main agent keeps the judgment.**
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/headline-dark.svg">
+  <img alt="Grok Bot, Codex, and Claude Code quota running out fast?" src="assets/headline.svg" width="860">
+</picture>
+
+Outsource the trivial work to other good-value APIs or token plans. Save the main agent's quota without affecting the final delivery.
 
 [English](README.md) · [简体中文](README_CN.md)
 
@@ -14,7 +19,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-  <img alt="Oi (Outsourcing Intelligence). The long work goes to another CLI. A short receipt comes back, and the main agent keeps the judgment." src="assets/banner.svg" width="960">
+  <img alt="Oi. Trivial work is outsourced, the main quota is saved on a good-value API or token plan, and the final delivery is unaffected." src="assets/banner.svg" width="960">
 </picture>
 
 </div>
@@ -236,7 +241,11 @@ Runner install hints, used by the installer and by `oi --auto-install-runner`, a
 
 ```text
 oi/
-├── assets/                          # README banners, light and dark
+├── assets/                          # opening line and banner, light and dark
+│   ├── headline.svg
+│   ├── headline-dark.svg
+│   ├── headline-cn.svg
+│   ├── headline-cn-dark.svg
 │   ├── banner.svg
 │   ├── banner-dark.svg
 │   ├── banner-cn.svg

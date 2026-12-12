@@ -2,7 +2,12 @@
 
 # Oi（Outsourcing Intelligence，外包智能）
 
-**把又长又耗额度的工作交给另一个 CLI，只收回一张短回执。判断仍留在主控 Agent。**
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/headline-cn-dark.svg">
+  <img alt="Grok Bot、Codex、Claude Code 额度用得飞快？" src="assets/headline-cn.svg" width="760">
+</picture>
+
+把琐碎工作外包给其他物美价廉的 API 或者 Token Plan，节省主 Agent 额度，还不影响最终交付效果。
 
 [English](README.md) · [简体中文](README_CN.md)
 
@@ -14,7 +19,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-cn-dark.svg">
-  <img alt="Oi（外包智能）。长工作交给另一个 CLI，短回执拿回来，判断留在主控。" src="assets/banner-cn.svg" width="960">
+  <img alt="Oi。琐碎工作外包出去，用平价 API 或 Token Plan 省下主额度，最终交付不受影响。" src="assets/banner-cn.svg" width="960">
 </picture>
 
 </div>
@@ -236,7 +241,11 @@ oi --configure-profile custom --preset anthropic-compat \
 
 ```text
 oi/
-├── assets/                          # README 横幅，浅色与深色
+├── assets/                          # 开头一句和横幅，浅色与深色
+│   ├── headline.svg
+│   ├── headline-dark.svg
+│   ├── headline-cn.svg
+│   ├── headline-cn-dark.svg
 │   ├── banner.svg
 │   ├── banner-dark.svg
 │   ├── banner-cn.svg
