@@ -2,7 +2,7 @@
 
 # Oi (Outsourcing Intelligence)
 
-**Let your main agent keep the thinking. Hand the long, token-heavy work to another CLI.**
+**Hand the long, token-heavy work to another CLI, and get a short receipt back. Your main agent keeps the judgment.**
 
 [English](README.md) · [简体中文](README_CN.md)
 
@@ -14,19 +14,19 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-  <img alt="Oi (Outsourcing Intelligence). The main agent sends task.md to Oi, a headless runner does the long work, and a short receipt comes back." src="assets/banner.svg" width="960">
+  <img alt="Oi (Outsourcing Intelligence). The long work goes to another CLI. A short receipt comes back, and the main agent keeps the judgment." src="assets/banner.svg" width="960">
 </picture>
 
 </div>
 
 ## Why Oi
 
-- **The main context stays short.** Logs, data cleanup, translation, repetitive tests, and long drafts happen elsewhere. The host skill is 14 lines: a routing gate, a three-step craft loop, attribution, and stop-loss. Provider and model changes live in `ADMIN.md` and are read only when you reconfigure.
-- **A short receipt comes back.** The host reads `STATUS`, `CHANGED_FILES`, `SESSION_ID`, and `SUMMARY`. The same printout also includes `SUBTYPE`, `MODE`, `DURATION_SEC`, and `TURNS`.
-- **One file, no dependencies.** [`bin/oi`](bin/oi) is a single Python 3 file and uses only the standard library, plus a 14-line [`SKILL.md`](hosts/generic/skills/oi/SKILL.md).
-- **Eighteen built-in presets.** Point `claude`, `codex`, `gemini`, or `agy` at a low-cost API, a monthly coding plan, or bundled credits such as the Gemini API / Google AI Pro.
-- **The main agent still owns quality.** It keeps the outline, the taste, and the final edit. Oi runs the bulk.
-- **Keys do not appear in the output.** API keys stay in `~/.config/oi/config.json` (mode `0600`) and are redacted from stdout and from `.oi/` artifacts.
+- **The main context stays short.** Logs, cleanup, translation, repetitive tests, and long drafts run on the other CLI. The main agent does not keep that bulk in its own context.
+- **A short receipt comes back.** It states the outcome: whether the run finished, which files changed, and a brief summary.
+- **One file, no dependencies.** [`bin/oi`](bin/oi) is a single Python 3 file and uses only the standard library.
+- **Eighteen built-in presets.** The long work can run on a low-cost API, a monthly coding plan, or bundled credits such as the Gemini API / Google AI Pro.
+- **The main agent still owns quality.** Outline, taste, and the final edit stay with it. Oi does the bulk.
+- **Keys stay out of the output.** They do not appear in the receipt or in the saved results.
 
 **Who it is for.** People who already work in a primary agent — [Grok Bot](hosts/grok-bot/README.md), [Google Antigravity](hosts/antigravity/README.md), [Claude Code, Codex CLI, or Cursor](hosts/claude-code/README.md), [OpenClaw, or any other terminal agent](hosts/generic/README.md) — and who already have a second account they would rather spend on logs, data cleanup, translation, repetitive tests, and long drafts.
 
@@ -99,7 +99,7 @@ python3 bin/oi --list-presets
 python3 bin/oi --help
 ```
 
-Export `OI_API_KEY` in this shell first (the installer also reads `STEP_PLAN_API_KEY` when `--api-key` is omitted). The key is written to `~/.config/oi/config.json` and is not printed. If neither variable is set, the installer still copies `oi` and the skill, runs `oi --show-config`, and skips the live self-test.
+Export `OI_API_KEY` in this shell first (the installer also reads `STEP_PLAN_API_KEY` when `--api-key` is omitted). The key is written to `~/.config/oi/config.json` (mode `0600`) and is not printed. If neither variable is set, the installer still copies `oi` and the skill, runs `oi --show-config`, and skips the live self-test.
 
 `--host generic` installs the neutral skill to `~/.agents/skills/oi/`. The same script copies `oi` to `~/.local/bin/oi` (and symlinks `~/bin/oi`). If `claude` is missing, the installer runs the hint stored in `bin/oi` (the Claude Code install script, then `npm install -g @anthropic-ai/claude-code`). Pass `--skip-runner-install` to skip that. Pass `--skip-self-test` to install without a live call.
 

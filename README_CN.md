@@ -2,7 +2,7 @@
 
 # Oi（Outsourcing Intelligence，外包智能）
 
-**让主控 Agent 留住判断。把又长又耗额度的工作交给另一个 CLI。**
+**把又长又耗额度的工作交给另一个 CLI，只收回一张短回执。判断仍留在主控 Agent。**
 
 [English](README.md) · [简体中文](README_CN.md)
 
@@ -14,19 +14,19 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-cn-dark.svg">
-  <img alt="Oi（外包智能）。主控把 task.md 交给 Oi，无头 runner 做完长工作，再带回一张短回执。" src="assets/banner-cn.svg" width="960">
+  <img alt="Oi（外包智能）。长工作交给另一个 CLI，短回执拿回来，判断留在主控。" src="assets/banner-cn.svg" width="960">
 </picture>
 
 </div>
 
 ## 为什么用 Oi
 
-- **主上下文保持短。** 长日志、数据清洗、翻译、重复测试和长文初稿都在别处完成。留下的是 14 行技能：路由闸门、三段式打磨、署名和止损。旁边的 `ADMIN.md` 只有在你要改配置时才读。
-- **每次都带回一张短回执。** 宿主看 `STATUS`、`CHANGED_FILES`、`SESSION_ID` 和 `SUMMARY`。同一次打印里还有 `SUBTYPE`、`MODE`、`DURATION_SEC` 和 `TURNS`。
-- **一个文件，零依赖。** [`bin/oi`](bin/oi) 是单个 Python 3 文件，只用标准库，外加一份 14 行的 [`SKILL.md`](hosts/generic/skills/oi/SKILL.md)。
-- **内置 18 个预设。** 通过 `claude`、`codex`、`gemini` 或 `agy`，接到平价 API、包月 Coding Plan，或 Gemini API / Google AI Pro 这类订阅附赠额度。
-- **质量仍由主控 Agent 把关。** 结构、审美和最后一版留在主控，Oi 负责跑量。
-- **密钥不出现在输出里。** API Key 只放在 `~/.config/oi/config.json`（权限 `0600`），并从 stdout 和 `.oi/` 产物里脱敏。
+- **主上下文保持短。** 长日志、清洗、翻译、重复测试和长文初稿都交给另一个 CLI 去跑，主控不用把这些长内容留在自己的上下文里。
+- **拿回来的是一张短回执。** 上面是结果：完成与否、改了哪些文件、一段简短摘要。
+- **一个文件，零依赖。** [`bin/oi`](bin/oi) 是单个 Python 3 文件，只用标准库。
+- **内置 18 个预设。** 这些长工作可以接到平价 API、包月 Coding Plan，或 Gemini API / Google AI Pro 这类订阅附赠额度。
+- **质量仍由主控 Agent 把关。** 结构、审美和最后一版留在主控。Oi 负责把量大的部分跑完。
+- **密钥不出现在输出里。** 回执里看不到，保存下来的结果里也看不到。
 
 **给谁用。** 已经在用主控 Agent 的人：[Grok Bot](hosts/grok-bot/README.md)、[Google Antigravity](hosts/antigravity/README.md)、[Claude Code、Codex CLI 或 Cursor](hosts/claude-code/README.md)、[OpenClaw 或其他能跑终端的 Agent](hosts/generic/README.md)。你手里还有另一套账号，更适合拿去读长日志、清洗数据、翻译、补重复测试、铺长文初稿。
 
@@ -99,7 +99,7 @@ python3 bin/oi --list-presets
 python3 bin/oi --help
 ```
 
-先在当前 shell 里导出 `OI_API_KEY`（省略 `--api-key` 时，安装脚本也会读 `STEP_PLAN_API_KEY`）。Key 写入 `~/.config/oi/config.json`，过程不回显。两个变量都没设置时，安装脚本仍会拷贝 `oi` 和技能、运行 `oi --show-config`，并跳过在线自检。
+先在当前 shell 里导出 `OI_API_KEY`（省略 `--api-key` 时，安装脚本也会读 `STEP_PLAN_API_KEY`）。Key 写入 `~/.config/oi/config.json`（权限 `0600`），过程不回显。两个变量都没设置时，安装脚本仍会拷贝 `oi` 和技能、运行 `oi --show-config`，并跳过在线自检。
 
 `--host generic` 把中立版技能装到 `~/.agents/skills/oi/`。同一条脚本把 `oi` 拷到 `~/.local/bin/oi`，并做 `~/bin/oi` 软链。如果找不到 `claude`，安装脚本会执行 `bin/oi` 里写好的安装提示（Claude Code 安装脚本，失败再 `npm install -g @anthropic-ai/claude-code`）。不想自动装 runner 就加 `--skip-runner-install`。不想在安装时打一次在线调用就加 `--skip-self-test`。
 
