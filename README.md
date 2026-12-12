@@ -4,10 +4,13 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/headline-dark.svg">
-  <img alt="Grok Bot, Codex, and Claude Code quota running out fast?" src="assets/headline.svg" width="860">
+  <img alt="Grok Bot, Codex, and Claude Code quota running out fast?" src="assets/headline.svg" width="631">
 </picture>
 
-Outsource the trivial work to other good-value APIs or token plans. Save the main agent's quota without affecting the final delivery.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/solution-dark.svg">
+  <img alt="Outsource the trivial work to other good-value APIs or token plans. Save the main agent's quota without affecting the final delivery." src="assets/solution.svg" width="648">
+</picture>
 
 [English](README.md) · [简体中文](README_CN.md)
 
@@ -19,7 +22,7 @@ Outsource the trivial work to other good-value APIs or token plans. Save the mai
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/highlight-dark.svg">
-  <img alt="Oi. Trivial work is outsourced, the main quota is saved on a good-value API or token plan, and the final delivery is unaffected." src="assets/highlight.svg" width="960">
+  <img alt="Oi. Trivial work outsourced. Save quota with a good-value API or Token Plan. Final delivery unaffected." src="assets/highlight.svg" width="960">
 </picture>
 
 </div>
@@ -246,6 +249,10 @@ oi/
 │   ├── headline-dark.svg
 │   ├── headline-cn.svg
 │   ├── headline-cn-dark.svg
+│   ├── solution.svg
+│   ├── solution-dark.svg
+│   ├── solution-cn.svg
+│   ├── solution-cn-dark.svg
 │   ├── highlight.svg
 │   ├── highlight-dark.svg
 │   ├── highlight-cn.svg

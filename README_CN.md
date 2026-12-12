@@ -4,11 +4,13 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/headline-cn-dark.svg">
-  <img alt="Grok Bot、Codex、Claude Code 额度用得飞快？" src="assets/headline-cn.svg" width="760">
+  <img alt="Grok Bot、Codex、Claude Code 额度用得飞快？" src="assets/headline-cn.svg" width="497">
 </picture>
 
-把琐碎工作外包给其他物美价廉的 API 或者 Token Plan，<br>
-节省主 Agent 额度，还不影响最终交付效果。
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/solution-cn-dark.svg">
+  <img alt="把琐碎工作外包给其他物美价廉的 API 或者 Token Plan，节省主 Agent 额度，还不影响最终交付效果。" src="assets/solution-cn.svg" width="516">
+</picture>
 
 [English](README.md) · [简体中文](README_CN.md)
 
@@ -20,7 +22,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/highlight-cn-dark.svg">
-  <img alt="Oi。琐碎工作外包出去，用平价 API 或 Token Plan 省下主额度，最终交付不受影响。" src="assets/highlight-cn.svg" width="960">
+  <img alt="Oi。琐碎工作外包出去。用平价 API 或 Token Plan 省额度。最终交付不受影响。" src="assets/highlight-cn.svg" width="960">
 </picture>
 
 </div>
@@ -247,6 +249,10 @@ oi/
 │   ├── headline-dark.svg
 │   ├── headline-cn.svg
 │   ├── headline-cn-dark.svg
+│   ├── solution.svg
+│   ├── solution-dark.svg
+│   ├── solution-cn.svg
+│   ├── solution-cn-dark.svg
 │   ├── highlight.svg
 │   ├── highlight-dark.svg
 │   ├── highlight-cn.svg
