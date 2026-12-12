@@ -9,7 +9,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/solution-dark.svg">
-  <img alt="Outsource the trivial work to other good-value APIs or token plans. Save the main agent's quota without affecting the final delivery." src="assets/solution.svg" width="648">
+  <img alt="Outsource the trivial work to other good-value APIs or token plans. Save the main agent's quota without affecting the final delivery." src="assets/solution.svg" width="487">
 </picture>
 
 [English](README.md) · [简体中文](README_CN.md)
