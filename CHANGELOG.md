@@ -4,6 +4,7 @@ All notable user-facing changes to **Oi (Outsourcing Intelligence)** are documen
 
 ## [Unreleased]
 
+- **README**: centered first screen, light and dark banners, in-page links, and a short quick start. The previous install notes stay in a collapsed section.
 - **Higher default turn budget**: `--max-turns` now defaults to 100 (still an explicit override; the run still stops at the cap). On the claude runner this remains Claude Code's API round-trip limit.
 - **MAX_TURNS resume hint**: the receipt still suggests `--resume`, names the `--max-turns` budget that was used, and tells the caller to pass a higher `--max-turns` on that resume.
 - **Receipt counting**: `TURNS` stays the runner JSON field `num_turns` (`TURNS_NOTE` says it is not the same count as `--max-turns`). The reported number is not rewritten to match the cap.
